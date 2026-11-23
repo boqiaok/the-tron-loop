@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { WhatsOnExplorer } from "@/components/whats-on/whats-on-explorer";
 import {
@@ -55,7 +56,9 @@ export default async function WhatsOnPage({
   const scope = parseScope(params);
   const filters = parseFilters(params);
   const week = Array.isArray(params.week) ? params.week[0] : params.week;
-  const { range, slug } = resolveWeek(scope, week);
+  const resolved = resolveWeek(scope, week);
+  if (!resolved) notFound();
+  const { range, slug } = resolved;
   if (filters.when === "today" && scope !== "this-week") filters.when = undefined;
   const [initialPage, options, recurring, picks] = await Promise.all([
     getActivities(range, filters),

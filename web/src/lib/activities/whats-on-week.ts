@@ -11,17 +11,27 @@ export interface WeekTarget {
   week?: string;
 }
 
-/** The week a scope shows. Past weeks fall back to last week. */
+/**
+ * The first week with listings. The archive stops here so crawlers following
+ * the ‹ arrow cannot walk back through endless empty weeks.
+ */
+export const FIRST_LISTED_WEEK = "2026-08-31";
+
+/**
+ * The week a scope shows, or null for a past week before the first listings.
+ * Other past weeks fall back to last week.
+ */
 export function resolveWeek(
   scope: WhatsOnScope,
   week: string | undefined,
   now: Date = new Date(),
-): { range: WeekRange; slug: string } {
+): { range: WeekRange; slug: string } | null {
   if (scope === "this-week" || scope === "next-week") {
     const range = getWeekRange(scope === "this-week" ? 0 : 1, now);
     return { range, slug: getWeekSlug(range) };
   }
   const requested = week ? getWeekRangeFromDate(week) : null;
+  if (requested && getWeekSlug(requested) < FIRST_LISTED_WEEK) return null;
   const current = getWeekRange(0, now);
   const range =
     requested && new Date(requested.from) < new Date(current.from)
@@ -48,7 +58,10 @@ export function getAdjacentWeeks(
   const current = getWeekSlug(getWeekRange(0, now));
   const next = shiftWeek(slug, 1);
   return {
-    previous: { scope: "past", week: shiftWeek(slug, -1) },
+    previous:
+      slug > FIRST_LISTED_WEEK
+        ? { scope: "past", week: shiftWeek(slug, -1) }
+        : undefined,
     next: next === current ? { scope: "this-week" } : { scope: "past", week: next },
   };
 }
