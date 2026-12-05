@@ -15,3 +15,5 @@ coverage/
 .idea/
 .vscode/
 /infrastructure/caddy/certs/
+
+GOAL.MD
