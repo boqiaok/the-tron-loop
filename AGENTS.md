@@ -92,24 +92,46 @@
 - Do not commit or push changes unless explicitly requested.
 - Never commit local `.env` files, credentials, tokens, or production secrets.
 
-Default workflow
+## Default workflow
+
 Read GOALS.md before planning. Every change follows this flow:
 
-Plan: create an OpenSpec change with /opsx:propose on a branch named agent/plan-<change-name>, run openspec validate <change-name> --strict, and open a Draft PR titled "Proposal: ".
-Wait for Asher to merge the proposal. A merged proposal is the approval.
-Build: on agent/apply-<change-name>, run /opsx:apply, make pnpm lint, pnpm build and pnpm test pass, run openspec archive <change-name> --yes, and open a PR.
-Never push to main and never merge: merging to main deploys to production, and only Asher merges.
-Autonomous mode (Orca bots)
-These rules apply when an agent runs unattended from an Orca bot. Where they conflict with the rules above, these win, and only for unattended runs.
+1. Plan: create an OpenSpec change with /openspec-propose on a branch named
+   `agent/plan-<change-name>`, run `openspec validate <change-name> --strict`,
+   and open a Draft PR titled "Proposal: <one line>".
+2. Wait for Asher to merge the proposal. A merged proposal is the approval.
+3. Build: on `agent/apply-<change-name>`, run /openspec-apply, make
+   `pnpm lint`, `pnpm build` and `pnpm test` pass, run
+   `openspec archive <change-name> --yes`, and open a PR.
+4. Never push to `main` and never merge: merging to `main` deploys to
+   production, and only Asher merges.
 
-An OpenSpec change merged into main counts as the review and confirmation required by "Project approach". Implement exactly what its tasks.md says.
-Bots may commit and push to their own agent/* branches and open pull requests. Never push to main, never merge, never force-push.
-Merging to main deploys to production. Only Asher merges.
-Never touch .github/, infrastructure/, docker-compose*.yml, any Dockerfile, GOALS.md, CLAUDE.md, GEMINI.md or this file.
-Never read or print .env files or secrets. Never run anything against the production server or database.
-Before opening a PR, pnpm lint, pnpm build and pnpm test must all pass. After two failed fix attempts, stop: open a draft PR, explain what fails, and add the needs-human label.
-A new migration is allowed only if the approved change asks for it; say so in the PR description.
-Do not ask questions you can answer from the code or this file. If a choice is genuinely Asher's (see GOALS.md "Ask Asher first"), stop and write the options in the PR or issue with your recommendation.
-If an open issue labelled kill-switch exists, do nothing and exit.
-Language
-Write everything others can see on GitHub in English: pull request titles and descriptions, commit messages, issues and comments, OpenSpec proposals, specs, designs and tasks, and code comments.
+## Autonomous mode (Orca bots)
+
+These rules apply when an agent runs unattended from an Orca bot. Where they
+conflict with the rules above, these win, and only for unattended runs.
+
+- An OpenSpec change merged into `main` counts as the review and confirmation
+  required by "Project approach". Implement exactly what its `tasks.md` says.
+- Bots may commit and push to their own `agent/*` branches and open pull
+  requests. Never push to `main`, never merge, never force-push.
+- Merging to `main` deploys to production. Only Asher merges.
+- Never touch `.github/`, `infrastructure/`, `docker-compose*.yml`, any
+  `Dockerfile`, `GOALS.md`, `CLAUDE.md`, `GEMINI.md` or this file.
+- Never read or print `.env` files or secrets. Never run anything against the
+  production server or database.
+- Before opening a PR, `pnpm lint`, `pnpm build` and `pnpm test` must all pass.
+  After two failed fix attempts, stop: open a draft PR, explain what fails,
+  and add the `needs-human` label.
+- A new migration is allowed only if the approved change asks for it; say so in
+  the PR description.
+- Do not ask questions you can answer from the code or this file. If a choice
+  is genuinely Asher's (see GOALS.md "Ask Asher first"), stop and write the
+  options in the PR or issue with your recommendation.
+- If an open issue labelled `kill-switch` exists, do nothing and exit.
+
+## Language
+
+Write everything others can see on GitHub in English: pull request titles and
+descriptions, commit messages, issues and comments, OpenSpec proposals, specs,
+designs and tasks, and code comments.
