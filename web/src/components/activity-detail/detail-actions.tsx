@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { buildActivityIcs } from "@/lib/activities/ics";
+import { capture } from "@/lib/analytics/posthog";
 import { startPlanAround } from "@/lib/discovery/plan-request";
 import { cn } from "@/lib/utils";
 import type { Activity, ActivityDate } from "@/types/activity";
@@ -61,6 +62,7 @@ export function CalendarButton({
     link.download = `${activity.slug}.ics`;
     link.click();
     URL.revokeObjectURL(url);
+    capture("calendar_added", { source: "activity", activity_slug: activity.slug });
   }
 
   return (
@@ -82,6 +84,7 @@ export function ShareButton({
 
   async function share() {
     const url = window.location.href;
+    capture("share", { path: window.location.pathname });
     if (navigator.share) {
       try {
         await navigator.share({ title, url });
@@ -117,3 +120,28 @@ export function ShareButton({
 
 const secondaryButton =
   "rounded-full border border-line p-3 text-center text-[15px] font-medium text-secondary-foreground hover:bg-secondary";
+
+/** An organiser's listing, opened in a new tab and counted as an outbound click. */
+export function OutboundLink({
+  href,
+  activitySlug,
+  className,
+  children,
+}: {
+  href: string;
+  activitySlug: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      onClick={() => capture("outbound_click", { activity_slug: activitySlug })}
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}

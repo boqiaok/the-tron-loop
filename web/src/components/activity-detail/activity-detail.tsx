@@ -6,6 +6,7 @@ import { CostPill } from "@/components/activities/cost-pill";
 import {
   AddToPlanButton,
   CalendarButton,
+  OutboundLink,
   ShareButton,
   type PlanSeed,
 } from "@/components/activity-detail/detail-actions";
@@ -221,6 +222,7 @@ export function ActivityDetail({
             className="border-t pt-3.5 md:hidden"
             sourceHost={sourceHost}
             sourceUrl={activity.sourceUrl}
+            activitySlug={activity.slug}
             collected={collected}
           />
         </div>
@@ -264,6 +266,7 @@ export function ActivityDetail({
             className="rounded-[16px] border p-[18px]"
             sourceHost={sourceHost}
             sourceUrl={activity.sourceUrl}
+            activitySlug={activity.slug}
             collected={collected}
           />
         </aside>
@@ -281,14 +284,13 @@ export function ActivityDetail({
         {canPlan ? (
           <AddToPlanButton seed={seed} label="Add to plan" className="px-5 py-3" />
         ) : activity.sourceUrl ? (
-          <a
+          <OutboundLink
             href={activity.sourceUrl}
-            target="_blank"
-            rel="noreferrer"
+            activitySlug={activity.slug}
             className="rounded-full bg-action px-5 py-3 text-[15px] font-semibold text-white"
           >
             View listing
-          </a>
+          </OutboundLink>
         ) : null}
       </div>
     </main>
@@ -337,11 +339,13 @@ function ListedBy({
   className,
   sourceHost,
   sourceUrl,
+  activitySlug,
   collected,
 }: {
   className?: string;
   sourceHost: string | null;
   sourceUrl: string | null;
+  activitySlug: string;
   collected: string;
 }) {
   return (
@@ -357,14 +361,13 @@ function ListedBy({
         go.
       </span>
       {sourceUrl ? (
-        <a
+        <OutboundLink
           href={sourceUrl}
-          target="_blank"
-          rel="noreferrer"
+          activitySlug={activitySlug}
           className="text-sm font-medium text-action"
         >
           View original listing
-        </a>
+        </OutboundLink>
       ) : null}
     </div>
   );

@@ -53,6 +53,11 @@ export default function AboutPage() {
             details there before heading out.
           </p>
           <p>
+            To see what’s useful, whatson counts visits anonymously with
+            PostHog. It sets no cookies, never records what you type into the
+            planner, and sends nothing if your browser asks not to be tracked.
+          </p>
+          <p>
             I’m still building and improving whatson. Know something good
             happening in Hamilton? Found a broken link, or have an idea for the
             site? Send me a note. I’d love to hear it.

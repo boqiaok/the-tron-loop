@@ -22,6 +22,7 @@ import {
   type SavedPlanState,
 } from "@/lib/discovery/plan-request";
 import { explainLeftOut, isOtherDay } from "@/lib/discovery/plan-fit";
+import { capture } from "@/lib/analytics/posthog";
 import { cn } from "@/lib/utils";
 import type { ActivityEnvironment } from "@/types/activity";
 import type {
@@ -102,6 +103,7 @@ export function DiscoveryWorkspace() {
                     scope: restoredScope,
                     request: restored.request ?? "",
                   },
+                  restored: restored.built === true,
                 });
               }
             },
@@ -125,6 +127,7 @@ export function DiscoveryWorkspace() {
     setParsing(true);
     setError(undefined);
     setNotice(undefined);
+    capture("planner_submitted");
     try {
       const response = await parseDiscoveryRequest(prompt);
       if (response.intent) {
@@ -196,6 +199,8 @@ export function DiscoveryWorkspace() {
       scope: DiscoverySearchScope;
       request: string;
     };
+    /** Rebuilding a plan that was already built and counted. */
+    restored?: boolean;
   }) {
     const planIntent = options?.base?.intent ?? intent;
     const planScope = options?.base?.scope ?? scope;
@@ -217,6 +222,9 @@ export function DiscoveryWorkspace() {
       setPlan(response);
       setExcluded(nextExcluded);
       const stops = response.activities;
+      if (stops?.length && !options?.restored) {
+        capture("plan_built", { stops: stops.length });
+      }
       if (stops) {
         // Keep only what the planner could place, and say why the rest is out;
         // a stale lock would make every later request fail the same way.
@@ -236,6 +244,7 @@ export function DiscoveryWorkspace() {
         scope: planScope,
         request: options?.base?.request ?? request,
         locked: response.activities?.map((item) => item.date.id) ?? nextLocked,
+        built: true,
       });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not build a plan.");
@@ -367,6 +376,7 @@ export function DiscoveryWorkspace() {
       link.download = "whatson-plan.ics";
       link.click();
       URL.revokeObjectURL(url);
+      capture("calendar_added", { source: "plan" });
     } catch (requestError) {
       setError(
         requestError instanceof Error ? requestError.message : "Calendar export failed.",
