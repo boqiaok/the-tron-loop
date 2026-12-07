@@ -4,6 +4,7 @@ import { LoaderCircle, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
+import posthog from "posthog-js";
 
 import { activityHref } from "@/components/activities/activity-row";
 import { CategoryLabel } from "@/components/activities/category-label";
@@ -175,6 +176,11 @@ export function DiscoveryWorkspace() {
       setFormOpen(false);
       setLocked([]);
       setExcluded([]);
+      posthog.capture("discovery_results_loaded", {
+        scope: nextScope,
+        target_activity_count: next.targetActivityCount,
+        result_count: response.items.length,
+      });
       saveState({ intent: next, scope: nextScope, request: nextRequest });
       return true;
     } catch (caught) {
@@ -216,6 +222,12 @@ export function DiscoveryWorkspace() {
       });
       setPlan(response);
       setExcluded(nextExcluded);
+      posthog.capture("itinerary_built", {
+        scope: planScope,
+        target_activity_count: planIntent.targetActivityCount,
+        plan_status: response.status,
+        stop_count: response.activities?.length ?? 0,
+      });
       const stops = response.activities;
       if (stops) {
         // Keep only what the planner could place, and say why the rest is out;
@@ -367,6 +379,9 @@ export function DiscoveryWorkspace() {
       link.download = "whatson-plan.ics";
       link.click();
       URL.revokeObjectURL(url);
+      posthog.capture("itinerary_calendar_exported", {
+        stop_count: locked.length,
+      });
     } catch (requestError) {
       setError(
         requestError instanceof Error ? requestError.message : "Calendar export failed.",
@@ -379,6 +394,7 @@ export function DiscoveryWorkspace() {
   }
 
   function submitRequest(value: string) {
+    posthog.capture("discovery_request_submitted");
     setRequest(value);
     setEditingRequest(false);
     void parsePrompt(value);

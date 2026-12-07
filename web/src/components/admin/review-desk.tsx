@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -159,6 +160,13 @@ export function ReviewDesk({ data }: { data: ActivityReview }) {
         action === "publish"
           ? await publish(items)
           : await reject(items);
+      posthog.capture(
+        action === "publish" ? "admin_activities_published" : "admin_activities_rejected",
+        {
+          completed_count: result.done.length,
+          skipped_count: result.skipped.length,
+        },
+      );
       const titleById = new Map(
         items.map(({ activity }) => [activity.id, activity.title]),
       );

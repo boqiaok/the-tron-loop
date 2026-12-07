@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { useState } from "react";
 
 import { ActivityStatusBadge } from "@/components/admin/activity-status-badge";
@@ -176,6 +177,13 @@ export function PicksDesk({ data }: { data: AdminWeeklyGuide }) {
     setMessage(null);
     try {
       await work();
+      if (action === "save") {
+        posthog.capture("admin_weekly_guide_saved", { pick_count: picks.length });
+      } else if (action === "publish") {
+        posthog.capture("admin_weekly_guide_published", { pick_count: picks.length });
+      } else {
+        posthog.capture("admin_activity_published", { source: "weekly_guide" });
+      }
       setMessage(done);
       router.refresh();
     } catch (caught) {

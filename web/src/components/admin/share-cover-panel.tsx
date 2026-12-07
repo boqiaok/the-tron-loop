@@ -1,4 +1,5 @@
 import { Download } from "lucide-react";
+import posthog from "posthog-js";
 
 /**
  * The week's share cover for social posts, made from the published picks.
@@ -52,6 +53,7 @@ export function ShareCoverPanel({
             <a
               href={`${cover}?download=1`}
               download={`whatson-picks-${weekStart}.png`}
+              onClick={() => posthog.capture("admin_share_cover_downloaded")}
               className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:text-primary-foreground hover:no-underline"
             >
               <Download className="size-4" aria-hidden="true" />

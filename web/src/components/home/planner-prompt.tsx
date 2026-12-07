@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { FormEvent, useState } from "react";
 
 import { startPlan } from "@/lib/discovery/plan-request";
@@ -32,6 +33,7 @@ export function PlannerPrompt() {
     event.preventDefault();
     const value = text.trim();
     if (!value) return;
+    posthog.capture("planner_started", { entry_point: "home" });
     startPlan(value);
     router.push("/plan");
   }

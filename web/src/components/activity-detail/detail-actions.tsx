@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { useState } from "react";
 
 import { buildActivityIcs } from "@/lib/activities/ics";
@@ -31,6 +32,7 @@ export function AddToPlanButton({
     <button
       type="button"
       onClick={() => {
+        posthog.capture("activity_added_to_plan");
         startPlanAround(seed);
         router.push("/plan");
       }}
@@ -61,6 +63,7 @@ export function CalendarButton({
     link.download = `${activity.slug}.ics`;
     link.click();
     URL.revokeObjectURL(url);
+    posthog.capture("activity_calendar_exported");
   }
 
   return (
@@ -85,6 +88,7 @@ export function ShareButton({
     if (navigator.share) {
       try {
         await navigator.share({ title, url });
+        posthog.capture("activity_shared", { method: "native" });
       } catch {
         // The person closed the share sheet.
       }
@@ -92,6 +96,7 @@ export function ShareButton({
     }
     try {
       await navigator.clipboard.writeText(url);
+      posthog.capture("activity_shared", { method: "clipboard" });
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {

@@ -2,6 +2,7 @@
 
 import { AlertCircle, LoaderCircle, Play, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { FormEvent, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -65,6 +66,7 @@ export function SourceManager({
         feedUrl,
         scheduleHours: Number(data.get("scheduleHours")),
       });
+      posthog.capture("admin_source_created", { source_type: sourceType });
       form.reset();
       setSourceType("eventfinda");
       setFeedUrl(DEFAULT_FEED_URLS.eventfinda);
@@ -84,7 +86,15 @@ export function SourceManager({
     setRunningId(sourceId);
     setError(null);
     try {
-      await runAdminImport(sourceId);
+      const result = await runAdminImport(sourceId);
+      posthog.capture("admin_source_import_completed", {
+        status: result.status,
+        created_count: result.createdCount,
+        updated_count: result.updatedCount,
+        duplicate_count: result.duplicateCount,
+        review_count: result.reviewCount,
+        failed_count: result.failedCount,
+      });
       router.refresh();
     } catch (caught) {
       setError(

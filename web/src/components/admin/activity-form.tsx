@@ -3,6 +3,7 @@
 import { AlertCircle, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { FormEvent, useState } from "react";
 
 import { ActivityStatusBadge } from "@/components/admin/activity-status-badge";
@@ -187,6 +188,11 @@ export function ActivityForm({
       const saved = activity
         ? await updateAdminActivity(activity.id, input)
         : await createAdminActivity(input);
+      posthog.capture("admin_activity_saved", {
+        action: activity ? "updated" : "created",
+        category: input.category,
+        date_count: input.dates.length,
+      });
       router.push(`/admin/activities?status=${saved.status}`);
       router.refresh();
     } catch (caught) {

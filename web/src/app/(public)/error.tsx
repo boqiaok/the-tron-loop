@@ -1,6 +1,18 @@
 "use client";
 
-export default function ErrorPage({ reset }: { reset: () => void }) {
+import { useEffect } from "react";
+import posthog from "posthog-js";
+
+export default function ErrorPage({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    posthog.captureException(error);
+  }, [error]);
   return (
     <main className="mx-auto flex min-h-[50vh] max-w-[1120px] items-center px-[18px] md:px-8">
       <div className="flex flex-col items-start gap-3 rounded-[16px] border bg-card p-6">

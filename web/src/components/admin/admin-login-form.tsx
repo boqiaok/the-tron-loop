@@ -3,6 +3,7 @@
 import { AlertCircle, LoaderCircle, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import posthog from "posthog-js";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,11 @@ export function AdminLoginForm() {
     setPending(true);
     setError(null);
     try {
-      await loginAdmin(String(data.get("email")), String(data.get("password")));
+      const session = await loginAdmin(
+        String(data.get("email")),
+        String(data.get("password")),
+      );
+      posthog.identify(session.id, { email: session.email });
       router.replace("/admin/activities");
       router.refresh();
     } catch (caught) {
