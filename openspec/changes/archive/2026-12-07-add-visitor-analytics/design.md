@@ -59,6 +59,9 @@ posthog.init(POSTHOG_PROJECT_TOKEN, {
   person_profiles: "always",       // reliable unique-user and retention counts
   respect_dnt: true,
   autocapture: false,              // no element text, no noisy events
+  capture_dead_clicks: false,      // remote config would otherwise enable these,
+  capture_heatmaps: false,         // and they record clicked elements
+  capture_performance: false,
   disable_session_recording: true,
   disable_surveys: true,
   before_send: dropAdminEvents,    // returns null under /admin

@@ -4,6 +4,7 @@ packages:
 allowBuilds:
   '@google/genai': false
   '@scarf/scarf': false
+  core-js: false
   protobufjs: false
   sharp: true
   unrs-resolver: true

@@ -8,6 +8,8 @@ export interface SavedPlanState {
   scope?: "day" | "week" | "weekend";
   request?: string;
   locked?: string[];
+  /** The stops come from a plan already built, so rebuilding it is not new. */
+  built?: boolean;
 }
 
 /** Hands a typed request to the Plan page, replacing any earlier plan. */
