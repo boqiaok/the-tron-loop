@@ -289,7 +289,8 @@ export function mapHliveActivity(
     costType: isFree ? ActivityCostType.Free : ActivityCostType.Unknown,
     costAmountFrom: isFree ? 0 : null,
     costDetails: isFree ? 'Free' : null,
-    isCancelled: /cancel|postpone/i.test(status),
+    // A postponed event will run later, so only a cancellation counts.
+    isCancelled: /cancel/i.test(status),
     raw,
   };
 }

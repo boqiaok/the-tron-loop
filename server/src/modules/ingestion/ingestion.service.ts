@@ -1,6 +1,5 @@
 import { TZDateMini } from '@date-fns/tz';
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -331,9 +330,6 @@ export class IngestionService {
     now: Date,
   ): Promise<ImportItemOutcome> {
     const firstDate = item.dates[0];
-    if (!firstDate && !item.isCancelled) {
-      throw new BadRequestException('An imported activity requires a date');
-    }
     const itemFingerprint = fingerprint(
       `${normalize(item.title)}|${firstDate?.startsAt ?? 'cancelled'}|${normalize(item.venue?.name ?? '')}`,
     );
@@ -362,6 +358,10 @@ export class IngestionService {
     } else if (item.isCancelled) {
       outcome = ImportItemOutcome.ReviewRequired;
       message = 'The source marks this activity as cancelled';
+    } else if (!firstDate) {
+      // Paused at its source, such as over a holiday: nothing to import yet.
+      outcome = ImportItemOutcome.Ignored;
+      message = 'No dates in the import window';
     } else {
       const duplicate = await this.findDuplicate(
         source,

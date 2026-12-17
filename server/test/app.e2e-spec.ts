@@ -702,7 +702,7 @@ describe('Application (e2e)', () => {
     expect(await outcome(run.id)).toMatchObject({ outcome: 'unchanged' });
     expect(await pendingFor(activity.id)).toBeUndefined();
 
-    // With no upcoming date left, an editor decides whether it has ended.
+    // With no upcoming date left, an editor confirms the dates are gone.
     changingFeedItems = [
       listing({
         startsAt: day(-1),
@@ -725,6 +725,37 @@ describe('Application (e2e)', () => {
       },
     ]);
     expect(await startTimes()).toEqual([new Date(day(10)).toISOString()]);
+
+    // Confirming removes the dates; the activity stays published, paused.
+    await adminAgent
+      .post(`/api/v1/admin/source-changes/${activity.id}/accept`)
+      .expect(204);
+    expect(await startTimes()).toEqual([]);
+    expect(
+      (
+        await dataSource.getRepository(Activity).findOneByOrFail({
+          id: activity.id,
+        })
+      ).status,
+    ).toBe('published');
+
+    // When the source lists dates again, they return without an editor.
+    changingFeedItems = [
+      listing({
+        startsAt: day(12),
+        title: `${token} Night Market`,
+        costType: 'paid',
+        costAmountFrom: 8,
+        venue: { name: 'Another Venue', address: '9 Other Road' },
+      }),
+    ];
+    run = await importRun();
+    expect(await outcome(run.id)).toMatchObject({
+      outcome: 'updated',
+      message: 'Added 1 new date',
+    });
+    expect(await startTimes()).toEqual([new Date(day(12)).toISOString()]);
+    expect(await pendingFor(activity.id)).toBeUndefined();
     await dataSource.getRepository(Venue).delete({ name: `${token} Hall` });
   });
 
@@ -945,9 +976,23 @@ describe('Application (e2e)', () => {
       }),
     ]);
 
+    const droppedDates = async () =>
+      (
+        await dataSource
+          .getRepository(ActivityDate)
+          .findBy({ activityId: dropped.id })
+      ).map(({ startsAt }) => startsAt.toISOString());
+    await adminAgent
+      .post(`/api/v1/admin/source-changes/${dropped.id}/accept`)
+      .expect(204);
+    expect(await droppedDates()).toEqual([]);
+    await runImport();
+    expect(await pendingFor(dropped.id)).toBeUndefined();
+
     pathFeeds.set(path, [listing('kept'), listing('dropped')]);
     await runImport();
     expect(await pendingFor(dropped.id)).toBeUndefined();
+    expect(await droppedDates()).toEqual([new Date(startsAt).toISOString()]);
     await dataSource.getRepository(Venue).delete({ name: `${token} Hall` });
   });
 

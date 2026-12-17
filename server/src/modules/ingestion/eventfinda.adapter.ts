@@ -165,7 +165,8 @@ function mapEventfindaActivity(raw: Record<string, unknown>): ImportedActivity {
       : null,
     tags: category ? [readString(category, 'name', 120)] : [],
     ...readTicketCost(raw),
-    isCancelled: raw.is_cancelled === true || dates.length === 0,
+    // No sessions in the window is a pause, not a cancellation.
+    isCancelled: raw.is_cancelled === true,
     raw,
   };
 }

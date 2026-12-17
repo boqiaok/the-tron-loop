@@ -261,6 +261,16 @@ describe('HliveAdapter', () => {
     });
   });
 
+  it('does not treat a postponed event as cancelled', () => {
+    const url = 'https://hlive.co.nz/events/the-ninja-run-hamilton';
+    const record = toHliveRecord(
+      parseHlivePage(pageHtml(RANGE_TIMES, 'postponed'), url),
+      url,
+      [],
+    );
+    expect(mapHliveActivity(record, NOW).isCancelled).toBe(false);
+  });
+
   it('fetches the listing, each event type and the pages with sessions', async () => {
     jest.spyOn(Date, 'now').mockReturnValue(NOW);
     const pages: Record<string, string> = {

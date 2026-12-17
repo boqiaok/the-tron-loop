@@ -42,7 +42,7 @@ export class AdminSourceChangesController {
   @ApiOperation({
     summary: "Mark an activity's source changes as checked",
     description:
-      'Later imports compare the source with this listing, so the same changes are not reported again.',
+      'Removes upcoming dates the source no longer lists; the activity stays published and gains dates again when the source lists them. Later imports compare the source with this listing, so the same changes are not reported again.',
   })
   @ApiNoContentResponse()
   @ApiConflictResponse({ description: 'The activity has no source changes' })

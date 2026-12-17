@@ -186,6 +186,38 @@ describe('EventfindaAdapter', () => {
     );
   });
 
+  it('treats an event without sessions in the window as listed, not cancelled', () => {
+    jest
+      .spyOn(Date, 'now')
+      .mockReturnValue(new Date('2026-12-20T00:00:00.000Z').getTime());
+    const adapter = new EventfindaAdapter(configService({}));
+    const activity = adapter.parse({
+      id: 789,
+      name: 'Weekly Club',
+      description: 'Back after the holidays',
+      datetime_start: '2026-12-10 18:00:00',
+      timezone: 'Pacific/Auckland',
+      is_cancelled: false,
+      sessions: {
+        sessions: [
+          {
+            datetime_start: '2026-12-24 18:00:00',
+            datetime_end: '2026-12-24 19:00:00',
+            is_cancelled: true,
+          },
+          {
+            datetime_start: '2027-01-28 18:00:00',
+            datetime_end: '2027-01-28 19:00:00',
+            is_cancelled: false,
+          },
+        ],
+      },
+    });
+
+    expect(activity.isCancelled).toBe(false);
+    expect(activity.dates).toEqual([]);
+  });
+
   it('requires credentials before making a request', async () => {
     const fetchMock = jest.spyOn(global, 'fetch');
     const adapter = new EventfindaAdapter(configService({}));

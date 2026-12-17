@@ -8,7 +8,6 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatDayLabel, formatTime } from "@/lib/activities/format";
-import { cancelAdminActivity } from "@/lib/api/admin-activities";
 import { acceptAdminSourceChanges } from "@/lib/api/admin-source-changes";
 import { cn } from "@/lib/utils";
 import type { ChangedActivity, SourceChange } from "@/types/source-change";
@@ -31,7 +30,10 @@ export function SourceChanges({ items }: { items: ChangedActivity[] }) {
         they were published. Added and removed dates, cancellations, and a
         cost or title you have not edited follow the source automatically;
         everything below needs an editor. Edit the listing if needed, then
-        mark it as checked.
+        mark it as checked. When every upcoming date is gone, check the
+        original and confirm: the dates are removed, the activity stays
+        published without them, and it returns when the source lists new
+        dates, such as after a holiday break.
       </p>
       <ul className="mt-3 divide-y overflow-hidden rounded-xl border bg-white shadow-sm">
         {items.map((item) => (
@@ -44,22 +46,21 @@ export function SourceChanges({ items }: { items: ChangedActivity[] }) {
 
 function ChangedRow({ item }: { item: ChangedActivity }) {
   const router = useRouter();
-  const [pending, setPending] = useState<"accept" | "cancel" | null>(null);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { activity, changes } = item;
-  const ended = suggestsCancelling(item);
+  const datesGone = losesEveryUpcomingDate(item);
 
-  async function run(action: "accept" | "cancel") {
-    setPending(action);
+  async function accept() {
+    setPending(true);
     setError(null);
     try {
-      if (action === "cancel") await cancelAdminActivity(activity.id);
-      else await acceptAdminSourceChanges(activity.id);
+      await acceptAdminSourceChanges(activity.id);
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The action failed.");
     } finally {
-      setPending(null);
+      setPending(false);
     }
   }
 
@@ -115,27 +116,9 @@ function ChangedRow({ item }: { item: ChangedActivity }) {
         >
           Edit
         </Link>
-        {ended ? (
-          <Button
-            size="sm"
-            variant="destructive"
-            disabled={pending !== null}
-            onClick={() => run("cancel")}
-          >
-            {pending === "cancel" ? (
-              <LoaderCircle className="animate-spin" />
-            ) : null}
-            Mark cancelled
-          </Button>
-        ) : null}
-        <Button
-          size="sm"
-          variant={ended ? "outline" : "default"}
-          disabled={pending !== null}
-          onClick={() => run("accept")}
-        >
-          {pending === "accept" ? <LoaderCircle className="animate-spin" /> : null}
-          {ended ? "Keep listed" : "Mark as checked"}
+        <Button size="sm" disabled={pending} onClick={accept}>
+          {pending ? <LoaderCircle className="animate-spin" /> : null}
+          {datesGone ? "Confirm dates removed" : "Mark as checked"}
         </Button>
       </div>
     </li>
@@ -163,9 +146,8 @@ function describeChange(change: SourceChange): string {
   }
 }
 
-/** Cancelled at source, or every upcoming date is gone or unlisted. */
-function suggestsCancelling({ activity, changes }: ChangedActivity): boolean {
-  if (changes.some(({ kind }) => kind === "cancelled")) return true;
+/** Every upcoming date is gone or unlisted at the source. */
+function losesEveryUpcomingDate({ activity, changes }: ChangedActivity): boolean {
   const removed = new Set(
     changes
       .filter(({ kind }) => kind === "dates_removed" || kind === "unlisted")
