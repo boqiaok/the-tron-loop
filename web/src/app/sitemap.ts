@@ -7,6 +7,7 @@ import {
   type ActivityRange,
 } from "@/lib/api/activities";
 import { getWeekRange } from "@/lib/dates/week-range";
+import { FOOD_GUIDES } from "@/lib/food/guides";
 import { SITE_URL } from "@/lib/site";
 import type { Activity } from "@/types/activity";
 
@@ -37,6 +38,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     { url: `${SITE_URL}/picks`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/learn-english`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/eat`, changeFrequency: "monthly", priority: 0.8 },
+    ...FOOD_GUIDES.map(({ slug }) => ({
+      url: `${SITE_URL}/eat/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     { url: `${SITE_URL}/about`, changeFrequency: "yearly", priority: 0.3 },
     ...[...activities.values()].map((activity) => ({
       url: `${SITE_URL}/activities/${activity.slug}`,
