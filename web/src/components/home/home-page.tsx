@@ -7,7 +7,7 @@ import { ExhibitionGrid } from "@/components/whats-on/exhibition-grid";
 import { formatCount, formatShortRange } from "@/lib/activities/format";
 import type { DayRow, Shortcut } from "@/lib/activities/home-sections";
 import type { WeekRange } from "@/lib/dates/week-range";
-import { FOOD_GUIDES } from "@/lib/food/guides";
+import { FOOD_GUIDES, getTopPick } from "@/lib/food/guides";
 import type { Activity } from "@/types/activity";
 import type { WeeklyGuide } from "@/types/weekly-guide";
 
@@ -150,6 +150,10 @@ export function HomePage({
                 >
                   <span className="text-[15px] font-semibold tracking-[-0.01em] md:text-[17px]">
                     {guide.title}
+                  </span>
+                  <span className="text-sm font-medium md:text-[15px]">
+                    <span className="text-action-hover">Top pick:</span>{" "}
+                    {getTopPick(guide).name}
                   </span>
                   <span className="text-xs text-meta md:text-[13px]">
                     {formatCount(guide.venueSlugs.length, "place")}
