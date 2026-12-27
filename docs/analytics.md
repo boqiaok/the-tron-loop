@@ -44,6 +44,7 @@ PostHog drops known bots and crawlers.
 | Event | When | Properties |
 |---|---|---|
 | `$pageview` | Every navigation on a public page | PostHog's own: URL, path, referrer, `utm_source`, `utm_medium`, `utm_campaign` |
+| `venue_click` | A maps, source or website link on a food guide | `venue_slug`, `guide`, `link`: `map`, `source` or `website` |
 | `outbound_click` | "View original listing" or "View listing" on an activity page | `activity_slug` |
 | `calendar_added` | A `.ics` download | `activity_slug` |
 | `share` | The Share button | `path` |
