@@ -1,19 +1,37 @@
 "use client";
 
+import {
+  Hammer,
+  MessagesSquare,
+  Music,
+  Smile,
+  Store,
+  Trees,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { getCategory } from "@/lib/activities/category";
 import { cn } from "@/lib/utils";
-import type { Activity } from "@/types/activity";
+import type { Activity, ActivityCategory } from "@/types/activity";
 
 const CANCELLED_TINT = "#8A8E95";
+
+/** What a listing without a photo shows, so it reads as a kind of activity. */
+const CATEGORY_ICONS: Record<ActivityCategory, LucideIcon> = {
+  market: Store,
+  workshop: Hammer,
+  family: Smile,
+  outdoors: Trees,
+  arts_music: Music,
+  community: MessagesSquare,
+};
 
 /**
  * 58px (desktop) / 50px (mobile) wide, stretched to the row's height so it
  * fills the row rather than floating in it; the min height keeps short rows
- * from collapsing it. Without a photo
- * it falls back to a 10% tint of the category colour, so rows never change
- * height.
+ * from collapsing it. Without a photo it shows the category's icon on a tint
+ * of the category colour, so rows never change height.
  */
 export function ActivityThumb({
   activity,
@@ -35,6 +53,8 @@ export function ActivityThumb({
       ? CANCELLED_TINT
       : getCategory(activity.category).color;
 
+  const Icon = CATEGORY_ICONS[activity.category] ?? MessagesSquare;
+
   return (
     <span
       aria-hidden="true"
@@ -43,7 +63,7 @@ export function ActivityThumb({
         activity.status === "cancelled" && "grayscale",
         className,
       )}
-      style={{ backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)` }}
+      style={{ backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}
     >
       {activity.imageUrl && !failed ? (
         // Listing photos come from many organiser hosts, so next/image's
@@ -58,10 +78,7 @@ export function ActivityThumb({
           className="absolute inset-0 size-full object-cover"
         />
       ) : (
-        <span
-          className="h-[9px] w-3 rounded-[3px] opacity-35 md:h-2.5 md:w-3.5"
-          style={{ backgroundColor: color }}
-        />
+        <Icon className="size-5 opacity-70 md:size-[22px]" style={{ color }} />
       )}
     </span>
   );

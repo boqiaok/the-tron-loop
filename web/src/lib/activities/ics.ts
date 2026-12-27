@@ -1,9 +1,16 @@
 import type { Activity, ActivityDate } from "@/types/activity";
 
-/** One-event iCalendar file for a single occurrence (RFC 5545). */
+/**
+ * iCalendar file for one occurrence (RFC 5545). A repeating activity becomes a
+ * repeating event in its own time zone, so it keeps its local time across
+ * daylight saving.
+ */
 export function buildActivityIcs(
   activity: Pick<Activity, "title" | "summary" | "venue" | "sourceUrl">,
-  date: Pick<ActivityDate, "id" | "startsAt" | "endsAt" | "isAllDay">,
+  date: Pick<
+    ActivityDate,
+    "id" | "startsAt" | "endsAt" | "isAllDay" | "recurrenceRule" | "timezone"
+  >,
   now: Date = new Date(),
 ): string {
   const start = new Date(date.startsAt);
@@ -25,7 +32,13 @@ export function buildActivityIcs(
     `DTSTAMP:${utcStamp(now)}`,
     ...(date.isAllDay
       ? [`DTSTART;VALUE=DATE:${utcStamp(start).slice(0, 8)}`]
-      : [`DTSTART:${utcStamp(start)}`, `DTEND:${utcStamp(end)}`]),
+      : date.recurrenceRule
+        ? [
+            `DTSTART;TZID=${date.timezone}:${localStamp(start, date.timezone)}`,
+            `DTEND;TZID=${date.timezone}:${localStamp(end, date.timezone)}`,
+          ]
+        : [`DTSTART:${utcStamp(start)}`, `DTEND:${utcStamp(end)}`]),
+    ...(date.recurrenceRule ? [`RRULE:${date.recurrenceRule}`] : []),
     `SUMMARY:${escapeText(activity.title)}`,
     ...(location ? [`LOCATION:${escapeText(location)}`] : []),
     ...(activity.summary ? [`DESCRIPTION:${escapeText(activity.summary)}`] : []),
@@ -38,6 +51,22 @@ export function buildActivityIcs(
 
 function utcStamp(value: Date): string {
   return value.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+/** Wall-clock time in a zone, e.g. "20261014T190000". */
+function localStamp(value: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(value);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}${part("month")}${part("day")}T${part("hour")}${part("minute")}${part("second")}`;
 }
 
 function escapeText(value: string): string {

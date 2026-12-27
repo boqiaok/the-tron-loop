@@ -277,7 +277,9 @@ export function ActivityDetail({
           >
             View listing
           </OutboundLink>
-        ) : null}
+        ) : cancelled ? null : (
+          <CalendarButton activity={activity} date={date} variant="primary" />
+        )}
       </div>
     </main>
   );

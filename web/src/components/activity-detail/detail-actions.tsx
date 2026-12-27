@@ -9,9 +9,12 @@ import type { Activity, ActivityDate } from "@/types/activity";
 export function CalendarButton({
   activity,
   date,
+  variant = "secondary",
 }: {
   activity: Activity;
   date: ActivityDate;
+  /** "primary" is the mobile bar's main action when there is no listing to open. */
+  variant?: "secondary" | "primary";
 }) {
   function download() {
     const blob = new Blob([buildActivityIcs(activity, date)], {
@@ -27,8 +30,16 @@ export function CalendarButton({
   }
 
   return (
-    <button type="button" onClick={download} className={secondaryButton}>
-      Add to calendar (.ics)
+    <button
+      type="button"
+      onClick={download}
+      className={
+        variant === "primary"
+          ? "rounded-full bg-action px-5 py-3 text-[15px] font-semibold text-white"
+          : secondaryButton
+      }
+    >
+      {variant === "primary" ? "Add to calendar" : "Add to calendar (.ics)"}
     </button>
   );
 }
