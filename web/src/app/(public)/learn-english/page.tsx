@@ -52,6 +52,12 @@ export default async function LearnEnglishPage() {
 
       <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-[18px] pt-6 pb-12 md:px-8 md:pb-16">
         <h2 className="sr-only">Weekly English groups</h2>
+        {activities.length && onBreak.length ? (
+          <p className="rounded-[10px] border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm leading-[1.5] text-amber-900">
+            Some groups have stopped for the holidays. The ones below have not
+            announced a break, but confirm with the organiser before you go.
+          </p>
+        ) : null}
         {activities.length ? (
           <EnglishGuide
             activities={activities}

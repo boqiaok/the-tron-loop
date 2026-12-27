@@ -65,3 +65,8 @@ A weekly activity whose repeat rule has an end date that has passed SHALL NOT be
 
 - **WHEN** today is the end date of a group's repeat rule
 - **THEN** the group is still listed as a session to attend
+
+#### Scenario: Holiday notice above the sessions
+
+- **WHEN** at least one group is on a break and at least one is still listed
+- **THEN** a notice above the sessions says some groups have stopped and asks the visitor to confirm with the organiser
