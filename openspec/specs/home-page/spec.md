@@ -67,9 +67,9 @@ sentence saying new listings are on the way, followed by the food guides.
 ### Requirement: The home page offers search and shortcuts
 The home page SHALL show a search field above the sections that submits to
 the listing page and searches every tier. It SHALL show shortcut links for
-Today, This weekend, Free, Family, Every week, Exhibitions and Eat, leaving
-out Family, Every week or Exhibitions in a week when its list is empty. The
-page SHALL NOT contain any other text field.
+Today, This weekend, Free, Family, Every week, Exhibitions, Learn English and
+Eat, leaving out Family, Every week or Exhibitions in a week when its list is
+empty. The page SHALL NOT contain any other text field.
 
 #### Scenario: Searching from home
 - **WHEN** a visitor types "market" in the home page search field and submits
@@ -83,11 +83,12 @@ page SHALL NOT contain any other text field.
 - **WHEN** a visitor opens `/` in a week with no family activities
 - **THEN** the shortcuts do not include "Family"
 
-### Requirement: Navigation names four destinations
-The site header SHALL link to exactly four destinations: "This week" (`/`),
-"What’s on" (`/whats-on`), "Eat" (`/eat`) and "About" (`/about`). The header
-SHALL mark the destination that matches the current page. On mobile the tab
-bar SHALL show This week, What’s on and Eat.
+### Requirement: Navigation names five destinations
+The site header SHALL link to exactly five destinations: "This week" (`/`),
+"What’s on" (`/whats-on`), "English" (`/learn-english`), "Eat" (`/eat`) and
+"About" (`/about`). The header SHALL mark the destination that matches the
+current page. On mobile the tab bar SHALL show This week, What’s on, English
+and Eat.
 
 #### Scenario: Home is current
 - **WHEN** a visitor is on `/`

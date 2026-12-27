@@ -94,6 +94,7 @@ export function listShortcuts(counts: {
       label: "Exhibitions",
       shown: counts.exhibitions > 0,
     },
+    { href: "/learn-english", label: "Learn English", shown: true },
     { href: "/eat", label: "Eat", shown: true },
   ]
     .filter((shortcut) => shortcut.shown)

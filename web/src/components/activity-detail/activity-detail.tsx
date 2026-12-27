@@ -10,6 +10,7 @@ import {
 } from "@/components/activity-detail/detail-actions";
 import type { BackTarget } from "@/lib/activities/detail";
 import {
+  formatWhen,
   getGoodToKnow,
   getMapEmbedUrl,
   getOtherTimes,
@@ -42,7 +43,7 @@ export function ActivityDetail({
   const cancelled = activity.status === "cancelled";
   const cost = getCostLabel(activity);
   const venue = activity.venue;
-  const dayLabel = formatDayLabel(date.startsAt);
+  const dayLabel = formatWhen(date);
   const timeLabel = date.isAllDay
     ? "All day"
     : `${formatTime(date.startsAt)}${date.endsAt ? `–${formatTime(date.endsAt)}` : ""}`;
@@ -283,6 +284,8 @@ export function ActivityDetail({
 }
 
 function Cover({ activity }: { activity: Activity }) {
+  // No photo, no band: an empty block only pushes the details down.
+  if (!activity.imageUrl) return null;
   return (
     <div className="aspect-video w-full overflow-hidden border-b bg-[#E6E2DA] md:mx-auto md:aspect-auto md:h-[260px]">
       {activity.imageUrl ? (

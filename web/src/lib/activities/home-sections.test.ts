@@ -93,11 +93,18 @@ describe("listShortcuts", () => {
       (shortcut) => shortcut.label,
     );
 
-    expect(labels).toEqual(["Today", "This weekend", "Free", "Every week", "Eat"]);
+    expect(labels).toEqual([
+      "Today",
+      "This weekend",
+      "Free",
+      "Every week",
+      "Learn English",
+      "Eat",
+    ]);
   });
 
   it("lists all seven when each has something", () => {
-    expect(listShortcuts({ family: 2, everyWeek: 11, exhibitions: 13 })).toHaveLength(7);
+    expect(listShortcuts({ family: 2, everyWeek: 11, exhibitions: 13 })).toHaveLength(8);
   });
 });
 
