@@ -19,7 +19,7 @@ type Chip = "all" | "free" | ActivityCategory;
 const QUICK_CATEGORIES: ActivityCategory[] = ["family", "outdoors", "arts_music"];
 const MAX_ROWS = 8;
 
-/** Real listings straight under the planner, so the page works untyped. */
+/** This weekend’s highlights, shown first when no weekly guide is published. */
 export function WeekendPicks({
   activities: initialActivities,
   range,

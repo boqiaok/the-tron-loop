@@ -56,7 +56,6 @@ export default async function ActivityPage({
   if (!date) notFound();
 
   const nearby = await getNearby(activity, date.startsAt);
-  const ended = new Date(date.endsAt ?? date.startsAt) < new Date();
 
   return (
     <>
@@ -75,7 +74,6 @@ export default async function ActivityPage({
         back={getBackTarget(date)}
         nearby={nearby.occurrences}
         nearbyTotal={nearby.total}
-        canPlan={activity.status !== "cancelled" && !ended && !date.isAllDay}
       />
     </>
   );

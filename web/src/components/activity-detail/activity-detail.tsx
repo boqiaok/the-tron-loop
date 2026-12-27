@@ -4,11 +4,9 @@ import { ActivityRow } from "@/components/activities/activity-row";
 import { CategoryLabel } from "@/components/activities/category-label";
 import { CostPill } from "@/components/activities/cost-pill";
 import {
-  AddToPlanButton,
   CalendarButton,
   OutboundLink,
   ShareButton,
-  type PlanSeed,
 } from "@/components/activity-detail/detail-actions";
 import type { BackTarget } from "@/lib/activities/detail";
 import {
@@ -23,7 +21,6 @@ import {
   formatDistance,
   formatTime,
   getCostLabel,
-  getDayKey,
 } from "@/lib/activities/format";
 import type { Occurrence } from "@/lib/activities/occurrences";
 import { cn } from "@/lib/utils";
@@ -35,14 +32,12 @@ export function ActivityDetail({
   back,
   nearby,
   nearbyTotal,
-  canPlan,
 }: {
   activity: Activity;
   date: ActivityDate;
   back: BackTarget;
   nearby: Occurrence[];
   nearbyTotal: number;
-  canPlan: boolean;
 }) {
   const cancelled = activity.status === "cancelled";
   const cost = getCostLabel(activity);
@@ -64,13 +59,6 @@ export function ActivityDetail({
   )
     ? `${activity.summary}\n\n${activity.description}`
     : activity.description;
-  const seed: PlanSeed = {
-    title: activity.title,
-    dateId: date.id,
-    localDate: getDayKey(date.startsAt),
-    startTime: formatTime(date.startsAt),
-    endTime: date.endsAt ? formatTime(date.endsAt) : null,
-  };
   const venueLine = venue
     ? [venue.address ?? venue.suburb, formatDistance(activity.distanceKm)]
         .filter(Boolean)
@@ -233,7 +221,6 @@ export function ActivityDetail({
               <span className="text-base font-semibold">{dayLabel}</span>
               {cost ? <CostPill cost={cost} /> : null}
             </div>
-            {canPlan ? <AddToPlanButton seed={seed} /> : null}
             <CalendarButton activity={activity} date={date} />
             <ShareButton title={activity.title} />
           </div>
@@ -281,9 +268,7 @@ export function ActivityDetail({
           </span>
           {venue ? <span className="truncate text-xs text-muted-foreground">{venue.name}</span> : null}
         </div>
-        {canPlan ? (
-          <AddToPlanButton seed={seed} label="Add to plan" className="px-5 py-3" />
-        ) : activity.sourceUrl ? (
+        {activity.sourceUrl ? (
           <OutboundLink
             href={activity.sourceUrl}
             activitySlug={activity.slug}

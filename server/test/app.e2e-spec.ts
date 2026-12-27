@@ -1418,75 +1418,11 @@ describe('Application (e2e)', () => {
       );
     });
 
-    it('returns explainable recommendations for a confirmed intent', async () => {
-      const response = await request(app.getHttpServer())
+    it('no longer exposes the discovery API', () => {
+      return request(app.getHttpServer())
         .post('/api/v1/discovery/recommendations')
-        .send({
-          intent: {
-            date: '2026-08-14',
-            availableFrom: '17:00',
-            availableTo: '22:00',
-            timezone: 'Pacific/Auckland',
-            required: { environment: 'indoor', freeOnly: true },
-            preferred: { free: true, interests: [], suburb: 'Hamilton East' },
-            targetActivityCount: 2,
-            travelMode: 'driving',
-          },
-        })
-        .expect(200);
-      const body = response.body as {
-        items: Array<{
-          activity: { id: string };
-          score: number;
-          reasons: Array<{ code: string }>;
-        }>;
-      };
-
-      const recommended = body.items.find(
-        (item) => item.activity.id === activityId,
-      );
-      expect(recommended?.score).toBe(100);
-      expect(recommended?.reasons.map(({ code }) => code)).toEqual(
-        expect.arrayContaining(['FREE', 'PREFERRED_SUBURB']),
-      );
-    });
-
-    it('keeps useful local search conditions when Gemini is not configured', async () => {
-      const config = app.get(ConfigService);
-      const originalKey = config.get<string>('GEMINI_API_KEY');
-      config.set('GEMINI_API_KEY', '');
-      try {
-        const response = await request(app.getHttpServer())
-          .post('/api/v1/discovery/parse')
-          .send({
-            text: 'Free family activities on Saturday afternoon',
-            referenceTime: '2026-08-10T10:00:00+12:00',
-            timezone: 'Pacific/Auckland',
-          })
-          .expect(200);
-
-        const body = response.body as {
-          intent: Record<string, unknown> | null;
-          source: string;
-          manualEntryRequired: boolean;
-        };
-        expect(body.intent).toEqual(
-          expect.objectContaining({
-            date: '2026-08-15',
-            availableFrom: '12:00',
-            availableTo: '17:00',
-            required: {
-              familyFriendly: true,
-              freeOnly: true,
-            },
-            preferred: { interests: [] },
-          }),
-        );
-        expect(body.source).toBe('manual');
-        expect(body.manualEntryRequired).toBe(false);
-      } finally {
-        config.set('GEMINI_API_KEY', originalKey);
-      }
+        .send({})
+        .expect(404);
     });
 
     it('rejects an invalid public date range', () => {

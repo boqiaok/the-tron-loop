@@ -41,10 +41,8 @@ export default function AboutPage() {
           </p>
           <p>
             whatson brings listings from sources like Eventfinda and Hamilton
-            Libraries into one weekly view, organised Monday to Sunday. You can
-            browse day by day, or describe what you’re looking for, like
-            “something free with the kids on Sunday morning”, and get an
-            AI-assisted plan to help you decide.
+            Libraries into one weekly view, organised Monday to Sunday, so you
+            can browse what’s on day by day.
           </p>
           <p>
             This is an independent, one-person project. It isn’t affiliated
@@ -54,8 +52,8 @@ export default function AboutPage() {
           </p>
           <p>
             To see what’s useful, whatson counts visits anonymously with
-            PostHog. It sets no cookies, never records what you type into the
-            planner, and sends nothing if your browser asks not to be tracked.
+            PostHog. It sets no cookies, and sends nothing if your browser asks
+            not to be tracked.
           </p>
           <p>
             I’m still building and improving whatson. Know something good
@@ -88,7 +86,7 @@ export default function AboutPage() {
               href="/"
               className="rounded-full bg-white px-5 py-3 text-[15px] font-semibold text-primary hover:text-primary hover:no-underline"
             >
-              Plan my day
+              See this week
             </Link>
             <Link
               href="/whats-on"

@@ -1,9 +1,9 @@
 # whatson
 
 A weekly guide to events and activities around Hamilton, New Zealand.
-Visitors can browse what's on and build a day plan from natural-language
-preferences. Administrators manage activities and import them from external
-sources such as Eventfinda and Hamilton Libraries.
+Visitors can browse what's on by day, category and cost. Administrators manage
+activities and import them from external sources such as Eventfinda and
+Hamilton Libraries.
 
 ## Stack
 
@@ -42,8 +42,8 @@ pnpm dev:web
 - Website: http://localhost:3000
 - API docs: http://localhost:3001/api/docs
 
-Optional settings in `server/.env`: `GEMINI_API_KEY` enables natural-language
-planning, `EVENTFINDA_USERNAME` / `EVENTFINDA_PASSWORD` enable Eventfinda
+Optional settings in `server/.env`: `GEMINI_API_KEY` enables drafted
+listing blurbs, `EVENTFINDA_USERNAME` / `EVENTFINDA_PASSWORD` enable Eventfinda
 imports, and `IMPORTS_ENABLED=true` turns on scheduled imports.
 
 To run the full stack in Docker instead, create `server/.env` and run

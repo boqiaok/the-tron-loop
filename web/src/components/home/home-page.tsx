@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { PlannerPrompt } from "@/components/home/planner-prompt";
 import { WeekendPicks } from "@/components/home/weekend-picks";
 import { WeeklyPicks } from "@/components/home/weekly-picks";
 import {
@@ -50,10 +49,6 @@ export function HomePage({
               week.
             </p>
           </div>
-          <PlannerPrompt />
-          <span className="hidden text-[13px] text-muted-foreground md:block">
-            No account needed · Every listing links back to the organiser
-          </span>
         </div>
       </section>
 
