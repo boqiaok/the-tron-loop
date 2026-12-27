@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { WhatsOnExplorer } from "@/components/whats-on/whats-on-explorer";
 import {
   EMPTY_FILTERS,
+  getDefaultTier,
   parseFilters,
   parseScope,
   toSearchParams,
@@ -26,10 +27,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const params = await searchParams;
   const scope = parseScope(params);
-  const { tier } = parseFilters(params);
   const week = Array.isArray(params.week) ? params.week[0] : params.week;
+  const resolved = resolveWeek(scope, week);
+  if (!resolved) notFound();
+  // The page makes the same request, and Next.js sends it once per render.
+  const { tiers } = await getActivityFilterOptions(resolved.range);
+  const defaultTier = getDefaultTier(tiers);
+  const { tier } = parseFilters(params, defaultTier);
   // Filters narrow the same listing, so only the scope, week and tier are canonical.
-  const query = toSearchParams(scope, week, { ...EMPTY_FILTERS, tier }).toString();
+  const query = toSearchParams(
+    scope,
+    week,
+    { ...EMPTY_FILTERS, tier },
+    defaultTier,
+  ).toString();
   const canonical = query ? `/whats-on?${query}` : "/whats-on";
 
   return tier === "regular"
@@ -54,15 +65,16 @@ export default async function WhatsOnPage({
 }) {
   const params = await searchParams;
   const scope = parseScope(params);
-  const filters = parseFilters(params);
   const week = Array.isArray(params.week) ? params.week[0] : params.week;
   const resolved = resolveWeek(scope, week);
   if (!resolved) notFound();
   const { range, slug } = resolved;
+  const options = await getActivityFilterOptions(range);
+  const defaultTier = getDefaultTier(options.tiers);
+  const filters = parseFilters(params, defaultTier);
   if (filters.when === "today" && scope !== "this-week") filters.when = undefined;
-  const [initialPage, options, recurring, picks] = await Promise.all([
+  const [initialPage, recurring, picks] = await Promise.all([
     getActivities(range, filters),
-    getActivityFilterOptions(range),
     // Weekly-rule activities run every week, so they join the weekly sessions.
     getRegularActivities(),
     getWeeklyGuide(slug),
@@ -78,6 +90,7 @@ export default async function WhatsOnPage({
         adjacent: getAdjacentWeeks(scope, slug),
         initialPage,
         options,
+        defaultTier,
         recurring,
         pickIds: picks?.items.map((item) => item.activity.id) ?? [],
       }}

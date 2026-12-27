@@ -15,6 +15,7 @@ import {
   LISTING_TIERS,
   toSearchParams,
   WHATS_ON_SCOPES,
+  type DefaultTier,
   type WhatsOnScope,
 } from "@/lib/activities/filters";
 import { formatCount, formatShortRange } from "@/lib/activities/format";
@@ -42,6 +43,8 @@ interface WhatsOnData {
   adjacent: { previous?: WeekTarget; next?: WeekTarget };
   initialPage: PaginatedActivities;
   options: ActivityFilterOptions;
+  /** The tab this week opens on when the address names none. */
+  defaultTier: DefaultTier;
   /** Weekly-rule activities, shown with the week's weekly sessions. */
   recurring: Activity[];
   /** The editor's picks for the week. */
@@ -107,9 +110,14 @@ export function WhatsOnExplorer({
   const error = loaded.key === requestKey ? (loaded.error ?? moreError) : undefined;
 
   useEffect(() => {
-    const params = toSearchParams(data.scope, week, requestFilters).toString();
+    const params = toSearchParams(
+      data.scope,
+      week,
+      requestFilters,
+      data.defaultTier,
+    ).toString();
     window.history.replaceState(null, "", params ? `?${params}` : "?");
-  }, [data.scope, requestFilters, week]);
+  }, [data.defaultTier, data.scope, requestFilters, week]);
 
   useEffect(() => {
     if (loaded.key === requestKey) return;
@@ -167,7 +175,9 @@ export function WhatsOnExplorer({
   }
 
   const recurring =
-    pageTier === "regular" ? filterRecurring(data.recurring, filters) : [];
+    pageTier === "regular" || pageTier === undefined
+      ? filterRecurring(data.recurring, filters)
+      : [];
   const items = page.items;
   const total = page.total + recurring.length;
   const remaining = Math.max(0, page.total - items.length);
@@ -177,7 +187,10 @@ export function WhatsOnExplorer({
       ? tierCounts.regular + tierCounts.recurring
       : value
         ? tierCounts[value]
-        : tierCounts.highlights + tierCounts.regular + tierCounts.exhibitions;
+        : tierCounts.highlights +
+          tierCounts.regular +
+          tierCounts.exhibitions +
+          tierCounts.recurring;
   const listing =
     pageTier === "regular" ? (
       <WeeklySessionsList groups={groupWeeklySessions(items, recurring)} />
@@ -195,13 +208,19 @@ export function WhatsOnExplorer({
   const activeCount = countActiveFilters(filters);
   const summary = describeFilters(filters);
   const hrefFor = (target: { scope: WhatsOnScope; week?: string }) => {
-    const params = toSearchParams(target.scope, target.week, {
-      ...filters,
-      when:
-        filters.when === "today" && target.scope !== "this-week"
-          ? undefined
-          : filters.when,
-    }).toString();
+    const params = toSearchParams(
+      target.scope,
+      target.week,
+      {
+        ...filters,
+        when:
+          filters.when === "today" && target.scope !== "this-week"
+            ? undefined
+            : filters.when,
+      },
+      // From Highlights, the other week opens on its own default tab.
+      "highlights",
+    ).toString();
     return params ? `/whats-on?${params}` : "/whats-on";
   };
   const rail = (
@@ -422,6 +441,15 @@ export function WhatsOnExplorer({
                   : `Show ${Math.min(remaining, PAGE_SIZE)} more`}
               </button>
             </div>
+          ) : null}
+
+          {pageTier === undefined && recurring.length ? (
+            <section aria-labelledby="every-week-heading" className="pt-4">
+              <h2 id="every-week-heading" className="pb-1.5 text-lg">
+                Every week
+              </h2>
+              <WeeklySessionsList groups={groupWeeklySessions([], recurring)} />
+            </section>
           ) : null}
 
           <p className="pt-4 text-xs leading-normal text-muted-foreground">

@@ -57,6 +57,12 @@ export function formatDayLabel(value: string | Date): string {
   return `${weekday} ${day} ${month}`;
 }
 
+/** Day for the narrow time column, e.g. "Sat 26". */
+export function formatShortDay(value: string): string {
+  const { weekday, day } = dateParts(value);
+  return `${weekday} ${day}`;
+}
+
 /** Short range label, e.g. "22 – 28 Sep" or "29 Sep – 5 Oct". */
 export function formatShortRange(range: { from: string; to: string }): string {
   const start = dateParts(range.from);
