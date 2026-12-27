@@ -12,7 +12,7 @@ import {
   type SearchParams,
   type WhatsOnScope,
 } from "@/lib/activities/filters";
-import { addRecurringCounts } from "@/lib/activities/weekly-sessions";
+import { addRecurringCounts, splitByTerm } from "@/lib/activities/weekly-sessions";
 import { getAdjacentWeeks, resolveWeek } from "@/lib/activities/whats-on-week";
 import {
   getActivities,
@@ -88,7 +88,7 @@ export default async function WhatsOnPage({
   // answer, so its listing loads alongside the counts and is replaced only in
   // a week that opens on Everything.
   const assumed = readFilters(params, scope, "highlights");
-  const [assumedPage, weekOptions, recurring, picks] = await Promise.all([
+  const [assumedPage, weekOptions, regular, picks] = await Promise.all([
     getActivities(range, assumed),
     getActivityFilterOptions(range),
     // Weekly-rule activities run every week, so they join the weekly sessions.
@@ -101,8 +101,12 @@ export default async function WhatsOnPage({
     filters.tier === assumed.tier
       ? assumedPage
       : await getActivities(range, filters);
+  // Groups between terms stay off the listing until they meet again, and the
+  // API's count of weekly-rule activities is replaced to match.
+  const recurring = splitByTerm(regular).running;
   const options = {
     ...weekOptions,
+    tiers: { ...weekOptions.tiers, recurring: recurring.length },
     categories: addRecurringCounts(weekOptions.categories, recurring),
   };
 

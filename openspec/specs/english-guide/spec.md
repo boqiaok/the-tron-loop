@@ -50,3 +50,18 @@ empty image area.
 #### Scenario: Weekly group
 - **WHEN** a visitor opens the page of a group that meets every Wednesday at 19:00
 - **THEN** the page shows "Every Wednesday · 19:00"
+
+### Requirement: Groups on a break are shown apart
+
+A weekly activity whose repeat rule has an end date that has passed SHALL NOT be listed as a session to attend on the English guide, the home page or the What's on listing. The English guide SHALL list such groups under "On a break" with the day they last met. Their activity page SHALL say the group is on a break and SHALL NOT offer a calendar file.
+
+#### Scenario: A term-time group during the holidays
+
+- **WHEN** a visitor opens the English guide after a group's last session of the term
+- **THEN** the group is not in the next-session card, the filters or the day list
+- **AND** it appears under "On a break" with "Last met" and the date
+
+#### Scenario: A group on its last day
+
+- **WHEN** today is the end date of a group's repeat rule
+- **THEN** the group is still listed as a session to attend

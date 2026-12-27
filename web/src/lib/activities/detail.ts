@@ -1,5 +1,5 @@
-import { formatDayLabel } from "./format";
-import { formatCadence, getRecurringWeekdays } from "./occurrences";
+import { formatDayLabel, getDayKey } from "./format";
+import { formatCadence, getRecurringWeekdays, getSeriesEnd } from "./occurrences";
 import { getWeekRange, getWeekSlug } from "../dates/week-range";
 import type { Activity, ActivityDate, Venue } from "@/types/activity";
 
@@ -150,4 +150,25 @@ export function formatWhen(
       : days[0];
   const cadence = formatCadence(date);
   return cadence === "Weekly" ? `Every ${list}` : `${cadence} on ${list}`;
+}
+
+/** "18 Dec" for a series end such as "2026-12-18". */
+export function formatSeriesEnd(end: string): string {
+  return new Intl.DateTimeFormat("en-NZ", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${end}T00:00:00Z`));
+}
+
+/**
+ * The day a repeating date last ran, when that day has passed: the group is
+ * between terms and has no next session to show.
+ */
+export function getBreakSince(
+  date: Pick<ActivityDate, "recurrenceRule">,
+  now: Date = new Date(),
+): string | null {
+  const end = getSeriesEnd(date);
+  return end !== null && end < getDayKey(now.toISOString()) ? end : null;
 }

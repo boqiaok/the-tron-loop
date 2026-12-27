@@ -8,7 +8,7 @@ import {
   listEveryWeek,
   listShortcuts,
 } from "@/lib/activities/home-sections";
-import { addRecurringCounts } from "@/lib/activities/weekly-sessions";
+import { addRecurringCounts, splitByTerm } from "@/lib/activities/weekly-sessions";
 import {
   getActivities,
   getActivityFilterOptions,
@@ -36,7 +36,7 @@ export default async function Home() {
   const highlights = { ...EMPTY_FILTERS, tier: "highlights" as const };
   // The API lists one week per query. Each asks for more than is shown because
   // several listings can fold into one row.
-  const [thisWeekPage, nextWeekPage, weekly, exhibitions, guide, options] =
+  const [thisWeekPage, nextWeekPage, regular, exhibitions, guide, options] =
     await Promise.all([
       getActivities(currentWeek, highlights, { limit: 50 }),
       getActivities(nextWeek, highlights, { limit: 50 }),
@@ -49,6 +49,8 @@ export default async function Home() {
       getWeeklyGuide(getWeekSlug(currentWeek)),
       getActivityFilterOptions(currentWeek),
     ]);
+  // Groups between terms are not something to go to this week.
+  const weekly = splitByTerm(regular).running;
   const family = addRecurringCounts(options.categories, weekly).find(
     (item) => item.category === "family",
   );

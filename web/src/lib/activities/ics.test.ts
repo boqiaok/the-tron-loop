@@ -56,4 +56,21 @@ describe("buildActivityIcs", () => {
     expect(ics).toContain("DTEND;TZID=Pacific/Auckland:20261014T203000\r\n");
     expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=WE\r\n");
   });
+
+  it("ends a repeating event at the close of its last local day", () => {
+    const ics = buildActivityIcs(
+      { title: "Term group", summary: null, venue: null, sourceUrl: null },
+      {
+        id: "date-3",
+        startsAt: "2027-02-03T06:00:00.000Z",
+        endsAt: null,
+        isAllDay: false,
+        recurrenceRule: "FREQ=WEEKLY;BYDAY=WE;UNTIL=20270414;EXDATE=20270310",
+        timezone: "Pacific/Auckland",
+      },
+    );
+
+    // 14 Apr 2027 23:59:59 in Hamilton (UTC+12 after daylight saving ends)
+    expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=20270414T115959Z\r\n");
+  });
 });

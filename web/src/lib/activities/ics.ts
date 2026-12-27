@@ -38,7 +38,9 @@ export function buildActivityIcs(
             `DTEND;TZID=${date.timezone}:${localStamp(end, date.timezone)}`,
           ]
         : [`DTSTART:${utcStamp(start)}`, `DTEND:${utcStamp(end)}`]),
-    ...(date.recurrenceRule ? [`RRULE:${date.recurrenceRule}`] : []),
+    ...(date.recurrenceRule
+      ? [`RRULE:${toCalendarRule(date.recurrenceRule, date.timezone)}`]
+      : []),
     `SUMMARY:${escapeText(activity.title)}`,
     ...(location ? [`LOCATION:${escapeText(location)}`] : []),
     ...(activity.summary ? [`DESCRIPTION:${escapeText(activity.summary)}`] : []),
@@ -51,6 +53,35 @@ export function buildActivityIcs(
 
 function utcStamp(value: Date): string {
   return value.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+/**
+ * The stored rule as RFC 5545 wants it beside a zoned DTSTART: an UNTIL given
+ * as a day becomes the end of that local day in UTC. EXDATE is a separate
+ * property there, not a rule part, so it is left out.
+ */
+function toCalendarRule(rule: string, timeZone: string): string {
+  return rule
+    .split(";")
+    .filter((part) => part && !part.toUpperCase().startsWith("EXDATE="))
+    .map((part) => {
+      const match = /^UNTIL=(\d{4})(\d{2})(\d{2})$/i.exec(part);
+      if (!match) return part;
+      const [, year, month, day] = match.map(Number);
+      // The end of the day read as UTC, then shifted by the zone's offset.
+      const guess = Date.UTC(year, month - 1, day, 23, 59, 59);
+      const local = localStamp(new Date(guess), timeZone);
+      const shown = Date.UTC(
+        Number(local.slice(0, 4)),
+        Number(local.slice(4, 6)) - 1,
+        Number(local.slice(6, 8)),
+        Number(local.slice(9, 11)),
+        Number(local.slice(11, 13)),
+        Number(local.slice(13, 15)),
+      );
+      return `UNTIL=${utcStamp(new Date(guess - (shown - guess)))}`;
+    })
+    .join(";");
 }
 
 /** Wall-clock time in a zone, e.g. "20261014T190000". */
