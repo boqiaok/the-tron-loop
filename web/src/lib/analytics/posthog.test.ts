@@ -41,4 +41,18 @@ describe("capture", () => {
       activity_slug: "night-market",
     });
   });
+
+  it("sends a venue click with exactly its three properties", () => {
+    capture("venue_click", {
+      venue_slug: "rocket-coffee-roasters",
+      guide: "coffee",
+      link: "map",
+    });
+
+    expect(posthogCapture).toHaveBeenCalledExactlyOnceWith("venue_click", {
+      venue_slug: "rocket-coffee-roasters",
+      guide: "coffee",
+      link: "map",
+    });
+  });
 });

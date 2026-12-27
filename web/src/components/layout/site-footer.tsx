@@ -12,6 +12,8 @@ export function SiteFooter() {
           <span aria-hidden="true">·</span>
           <FooterLink href="/learn-english">Learn English</FooterLink>
           <span aria-hidden="true">·</span>
+          <FooterLink href="/eat">Eat</FooterLink>
+          <span aria-hidden="true">·</span>
           <FooterLink href="/about">About</FooterLink>
         </nav>
       </div>

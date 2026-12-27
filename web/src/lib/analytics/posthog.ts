@@ -11,6 +11,7 @@ export const POSTHOG_PROXY_PATH = "/ph";
  * stops free text, such as a planner request, from being sent by mistake.
  */
 export interface AnalyticsEvents {
+  venue_click: { venue_slug: string; guide: string; link: "map" | "source" | "website" };
   outbound_click: { activity_slug: string };
   calendar_added: { source: "activity"; activity_slug: string } | { source: "plan" };
   share: { path: string };
