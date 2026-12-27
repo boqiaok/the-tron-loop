@@ -10,7 +10,9 @@ import {
 } from "@/components/activity-detail/detail-actions";
 import type { BackTarget } from "@/lib/activities/detail";
 import {
+  formatSeriesEnd,
   formatWhen,
+  getBreakSince,
   getGoodToKnow,
   getMapEmbedUrl,
   getOtherTimes,
@@ -43,7 +45,8 @@ export function ActivityDetail({
   const cancelled = activity.status === "cancelled";
   const cost = getCostLabel(activity);
   const venue = activity.venue;
-  const dayLabel = formatWhen(date);
+  const breakSince = getBreakSince(date);
+  const dayLabel = breakSince ? "On a break" : formatWhen(date);
   const timeLabel = date.isAllDay
     ? "All day"
     : `${formatTime(date.startsAt)}${date.endsAt ? `–${formatTime(date.endsAt)}` : ""}`;
@@ -126,6 +129,13 @@ export function ActivityDetail({
             {cancelled ? (
               <p className="w-fit rounded-full bg-cancelled px-3 py-1 text-[13px] font-semibold text-cancelled-foreground">
                 Cancelled by the organiser
+              </p>
+            ) : null}
+            {breakSince && !cancelled ? (
+              <p className="w-fit rounded-[10px] bg-amber-50 px-3 py-2 text-sm leading-[1.5] text-amber-900">
+                Last met {formatSeriesEnd(breakSince)}. Usually{" "}
+                {formatWhen(date).replace(/^Every/, "every")}. Check with the organiser for
+                when it starts again.
               </p>
             ) : null}
             <p className="max-w-[60ch] text-[15px] leading-[1.6] whitespace-pre-line text-body md:text-[17px]">
@@ -222,7 +232,7 @@ export function ActivityDetail({
               <span className="text-base font-semibold">{dayLabel}</span>
               {cost ? <CostPill cost={cost} /> : null}
             </div>
-            <CalendarButton activity={activity} date={date} />
+            {breakSince ? null : <CalendarButton activity={activity} date={date} />}
             <ShareButton title={activity.title} />
           </div>
 
@@ -264,7 +274,7 @@ export function ActivityDetail({
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t bg-card px-[18px] py-3 md:hidden">
         <div className="flex min-w-0 flex-1 flex-col gap-px">
           <span className="text-sm font-semibold">
-            {timeLabel}
+            {breakSince ? "On a break" : timeLabel}
             {cost ? ` · ${cost.label}` : ""}
           </span>
           {venue ? <span className="truncate text-xs text-muted-foreground">{venue.name}</span> : null}
@@ -277,7 +287,7 @@ export function ActivityDetail({
           >
             View listing
           </OutboundLink>
-        ) : cancelled ? null : (
+        ) : cancelled || breakSince ? null : (
           <CalendarButton activity={activity} date={date} variant="primary" />
         )}
       </div>

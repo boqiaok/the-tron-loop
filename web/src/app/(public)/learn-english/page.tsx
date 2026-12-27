@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EnglishGuide } from "@/components/english/english-guide";
+import { activityHref } from "@/components/activities/activity-row";
+import { formatSeriesEnd } from "@/lib/activities/detail";
+import { formatVenue } from "@/lib/activities/format";
+import { getSeriesEnd } from "@/lib/activities/occurrences";
+import { splitByTerm } from "@/lib/activities/weekly-sessions";
 import { getRegularActivities } from "@/lib/api/activities";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +21,12 @@ export const metadata: Metadata = {
 };
 
 export default async function LearnEnglishPage() {
-  const activities = (await getRegularActivities()).filter((activity) =>
+  const english = (await getRegularActivities()).filter((activity) =>
     activity.tags.some((tag) => tag.slug === ENGLISH_TOPIC),
   );
+  // Groups that follow school terms stop for the holidays. They stay on the
+  // page, apart from the groups a learner can go to this week.
+  const { running: activities, onBreak } = splitByTerm(english);
   return (
     <main>
       <section className="border-b bg-card">
@@ -31,9 +39,10 @@ export default async function LearnEnglishPage() {
           </h1>
           <p className="max-w-[680px] text-base leading-[1.7] text-body md:text-[17px]">
             {activities.length === 1
-              ? "One weekly group"
-              : `${activities.length} weekly groups`}{" "}
-            where you can practise speaking with real people. All are open to
+              ? "One weekly group is"
+              : `${activities.length} weekly groups are`}{" "}
+            meeting now, where you can practise speaking with real people. All
+            are open to
             everyone, including international students and visitors, whatever
             your visa. Times can change, so check with the organiser before
             you go.
@@ -50,9 +59,51 @@ export default async function LearnEnglishPage() {
           />
         ) : (
           <p className="text-[15px] text-secondary-foreground">
-            There are no English groups listed right now.
+            No English groups are meeting right now.
           </p>
         )}
+        {onBreak.length ? (
+          <section aria-labelledby="on-break" className="flex flex-col gap-2">
+            <h2 id="on-break" className="text-lg md:text-xl">
+              On a break
+            </h2>
+            <p className="text-[15px] text-secondary-foreground">
+              These groups have stopped for the holidays. Check with the
+              organiser for when they start again.
+            </p>
+            <ul className="flex flex-col gap-2">
+              {onBreak.map((activity) => {
+                const end = activity.dates
+                  .map(getSeriesEnd)
+                  .filter((value) => value !== null)
+                  .sort()
+                  .at(-1);
+                return (
+                  <li key={activity.id}>
+                    <Link
+                      href={activityHref(activity.slug)}
+                      className="flex flex-col gap-0.5 rounded-[12px] border border-dashed bg-card px-3.5 py-3 text-foreground hover:text-foreground hover:no-underline md:flex-row md:items-baseline md:justify-between md:gap-4"
+                    >
+                      <span className="flex flex-col gap-0.5">
+                        <span className="text-[15px] font-semibold md:text-base">
+                          {activity.title}
+                        </span>
+                        <span className="text-[13px] text-muted-foreground">
+                          {formatVenue(activity)}
+                        </span>
+                      </span>
+                      {end ? (
+                        <span className="shrink-0 text-[13px] text-secondary-foreground">
+                          Last met {formatSeriesEnd(end)}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
         <p className="text-[15px] text-secondary-foreground">
           Know a group that is missing?{" "}
           <Link href="/about" className="font-medium text-action">

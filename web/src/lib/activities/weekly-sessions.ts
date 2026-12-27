@@ -1,8 +1,9 @@
 import { TZDate } from "@date-fns/tz";
 
-import { formatTime } from "./format";
+import { formatTime, getDayKey } from "./format";
 import {
   getRecurringWeekdays,
+  getSeriesEnd,
   isEveningStart,
   seriesKey,
 } from "./occurrences";
@@ -189,4 +190,28 @@ export function addRecurringCounts(
     counts.set(category, (counts.get(category) ?? 0) + 1);
   }
   return [...counts].map(([category, count]) => ({ category, count }));
+}
+
+/**
+ * Weekly activities that are meeting now, and those whose last session has
+ * passed: a group between terms stays published but must not be listed as
+ * something to go to this week. A running activity keeps only its running
+ * sessions.
+ */
+export function splitByTerm(
+  activities: Activity[],
+  now: Date = new Date(),
+): { running: Activity[]; onBreak: Activity[] } {
+  const today = getDayKey(now.toISOString());
+  const running: Activity[] = [];
+  const onBreak: Activity[] = [];
+  for (const activity of activities) {
+    const dates = activity.dates.filter((date) => {
+      const end = getSeriesEnd(date);
+      return end === null || end >= today;
+    });
+    if (dates.length) running.push({ ...activity, dates });
+    else onBreak.push(activity);
+  }
+  return { running, onBreak };
 }

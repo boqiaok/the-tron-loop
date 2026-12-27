@@ -210,6 +210,19 @@ function parseRule(rule: string | null): Map<string, string> {
 }
 
 /**
+ * The last local day a repeating date runs, e.g. "2026-12-18", when its rule
+ * has an end. Groups that follow school terms end with the term.
+ */
+export function getSeriesEnd(
+  date: Pick<ActivityDate, "recurrenceRule">,
+): string | null {
+  const until = parseRule(date.recurrenceRule).get("UNTIL");
+  return until
+    ? `${until.slice(0, 4)}-${until.slice(4, 6)}-${until.slice(6, 8)}`
+    : null;
+}
+
+/**
  * The weekdays a recurring date repeats on, Monday first (0) to Sunday (6),
  * from its rule or, without a BYDAY part, the weekday it starts on.
  */

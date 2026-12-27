@@ -4,6 +4,7 @@ import {
   addRecurringCounts,
   filterRecurring,
   groupWeeklySessions,
+  splitByTerm,
 } from "./weekly-sessions";
 import { EMPTY_FILTERS } from "./filters";
 import type { Activity, ActivityDate } from "@/types/activity";
@@ -120,5 +121,47 @@ describe("addRecurringCounts", () => {
       { category: "family", count: 3 },
       { category: "community", count: 2 },
     ]);
+  });
+});
+
+describe("splitByTerm", () => {
+  // Mon 28 Dec 2026, 10:00 in Hamilton
+  const now = new Date("2026-12-27T21:00:00.000Z");
+
+  it("sets aside a group whose last session has passed", () => {
+    const { running, onBreak } = splitByTerm(
+      [
+        activity("ended", [date("e", "2026-10-14T06:00:00.000Z", "FREQ=WEEKLY;BYDAY=WE;UNTIL=20261218")]),
+        activity("open", [date("o", "2026-09-29T00:00:00.000Z", "FREQ=WEEKLY;BYDAY=WE")]),
+        activity("later", [date("l", "2026-10-14T06:00:00.000Z", "FREQ=WEEKLY;BYDAY=WE;UNTIL=20270115")]),
+      ],
+      now,
+    );
+
+    expect(running.map((item) => item.id)).toEqual(["open", "later"]);
+    expect(onBreak.map((item) => item.id)).toEqual(["ended"]);
+  });
+
+  it("keeps a group running on its last day", () => {
+    const { running } = splitByTerm(
+      [activity("last", [date("d", "2026-10-12T06:00:00.000Z", "FREQ=WEEKLY;BYDAY=MO;UNTIL=20261228")])],
+      now,
+    );
+
+    expect(running).toHaveLength(1);
+  });
+
+  it("drops only the ended sessions of a group that still meets", () => {
+    const { running } = splitByTerm(
+      [
+        activity("mixed", [
+          date("old", "2026-10-13T06:00:00.000Z", "FREQ=WEEKLY;BYDAY=TU;UNTIL=20261218"),
+          date("new", "2026-10-15T06:00:00.000Z", "FREQ=WEEKLY;BYDAY=TH"),
+        ]),
+      ],
+      now,
+    );
+
+    expect(running[0].dates.map((item) => item.id)).toEqual(["new"]);
   });
 });
