@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { formatCount } from "@/lib/activities/format";
-import { FOOD_GUIDES } from "@/lib/food/guides";
+import { FOOD_GUIDES, getTopPick } from "@/lib/food/guides";
 
 export const metadata: Metadata = {
   title: "Where to eat in Hamilton: short guides from local tips",
@@ -44,7 +44,11 @@ export default function EatPage() {
                 <p className="text-[15px] leading-[1.6] text-body">
                   {guide.intro}
                 </p>
-                <span className="mt-auto pt-1 text-sm text-meta">
+                <p className="mt-auto pt-1 text-[15px] font-medium">
+                  <span className="text-action-hover">Top pick:</span>{" "}
+                  {getTopPick(guide).name}
+                </p>
+                <span className="text-sm text-meta">
                   {formatCount(guide.venueSlugs.length, "place")}
                 </span>
               </Link>

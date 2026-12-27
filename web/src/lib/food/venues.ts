@@ -1,12 +1,36 @@
+/** What a venue suits. One fixed list, so labels stay consistent. */
+export const BEST_FOR = [
+  "Coffee stop",
+  "Brunch",
+  "Pastries",
+  "Quick lunch",
+  "Takeaway",
+  "Casual dinner",
+  "Date night",
+  "Groups",
+] as const;
+
+export type BestFor = (typeof BEST_FOR)[number];
+
+/**
+ * How widely a venue is recommended: in more than one thread, by several
+ * people in one thread, or in one recommendation. When unsure, use the weaker.
+ */
+export type Evidence = "threads" | "several" | "single";
+
 export interface Venue {
   slug: string;
   name: string;
   kind: string;
   /** Street address, with the suburb when it is not central. */
   address: string;
-  /** One sentence or two on why locals recommend it, paraphrased. */
+  bestFor: BestFor;
+  evidence: Evidence;
+  /** One to three dishes or drinks that locals named. Omit when none were. */
+  order?: readonly string[];
+  /** One sentence or two, paraphrased, on what sets this venue apart. */
   why: string;
-  /** A dissenting view or a practical warning. */
+  /** A dissenting view. Shown as "Mixed views". */
   caveat?: string;
   /** The public discussion the recommendation comes from. */
   source: { label: string; url: string };
@@ -47,7 +71,9 @@ export const VENUES: readonly Venue[] = [
     name: "Rocket Coffee Roasters",
     kind: "Coffee roaster",
     address: "302 Barton St",
-    why: "Named by several locals in the city’s coffee thread. Go when the coffee itself is the point.",
+    bestFor: "Coffee stop",
+    evidence: "several",
+    why: "Go when the coffee itself is the point, rather than brunch or cake.",
     source: COFFEE_THREAD,
   },
   {
@@ -55,7 +81,9 @@ export const VENUES: readonly Venue[] = [
     name: "Brown Lightning Bros (Raglan Roast)",
     kind: "Coffee",
     address: "539 Te Rapa Rd",
-    why: "Recommended in more than one local thread for its coffee and its relaxed room.",
+    bestFor: "Coffee stop",
+    evidence: "threads",
+    why: "Up in Te Rapa, away from the central cafes, and praised for its atmosphere as well as its coffee.",
     source: COFFEE_THREAD,
   },
   {
@@ -63,7 +91,10 @@ export const VENUES: readonly Venue[] = [
     name: "Kopi Cafe",
     kind: "Cafe",
     address: "Riverbank Lane, 298 Victoria St",
-    why: "Recommended across threads for coffee, muffins, food and friendly staff.",
+    bestFor: "Coffee stop",
+    evidence: "threads",
+    order: ["muffins"],
+    why: "Friendly staff come up alongside the coffee, and there are meals if you want more than a cup.",
     source: COFFEE_THREAD,
   },
   {
@@ -71,7 +102,10 @@ export const VENUES: readonly Venue[] = [
     name: "La Promesse Bake House",
     kind: "French bakery",
     address: "5 Ward St",
-    why: "Locals recommend the pastries and the service, and name the pain au chocolat.",
+    bestFor: "Pastries",
+    evidence: "several",
+    order: ["pain au chocolat"],
+    why: "French baking is the draw, and locals praise the service along with the pastries.",
     source: FAVOURITES_THREAD,
   },
   {
@@ -79,7 +113,10 @@ export const VENUES: readonly Venue[] = [
     name: "Cream Eatery",
     kind: "Cafe",
     address: "14 Garden Place",
-    why: "Recommended for lunch with coffee and cake. The smash burger gets a mention too.",
+    bestFor: "Quick lunch",
+    evidence: "single",
+    order: ["smash burger", "cake"],
+    why: "Right on Garden Place, it covers lunch, coffee and cake in one stop.",
     source: MUST_TRY_THREAD,
   },
   {
@@ -87,7 +124,9 @@ export const VENUES: readonly Venue[] = [
     name: "Hayes Common",
     kind: "Brunch",
     address: "33 Jellicoe Dr",
-    why: "Several locals recommend it for brunch.",
+    bestFor: "Brunch",
+    evidence: "several",
+    why: "Brunch is what locals send people here for.",
     caveat: "Some locals think it is not as good as it was.",
     source: MUST_TRY_THREAD,
     website: "https://www.hayescommon.co.nz/",
@@ -97,7 +136,10 @@ export const VENUES: readonly Venue[] = [
     name: "Shanxi Noodles",
     kind: "Chinese noodles",
     address: "17 Edinburgh Rd, Hillcrest",
-    why: "Several locals recommend the noodles and tofu, and name the spicy beef thick noodles. It is close to the university.",
+    bestFor: "Quick lunch",
+    evidence: "several",
+    order: ["spicy beef thick noodles", "tofu"],
+    why: "Close to the university in Hillcrest, with noodles as the main event.",
     source: MUST_TRY_THREAD,
   },
   {
@@ -105,7 +147,10 @@ export const VENUES: readonly Venue[] = [
     name: "i Japanese Cafe",
     kind: "Japanese lunch",
     address: "567 Victoria St",
-    why: "Often named for a Japanese lunch, with praise for the chicken katsu, the portions and the value.",
+    bestFor: "Quick lunch",
+    evidence: "several",
+    order: ["chicken katsu"],
+    why: "The portions and the value get specific praise, not just the katsu.",
     source: MUST_TRY_THREAD,
   },
   {
@@ -113,7 +158,10 @@ export const VENUES: readonly Venue[] = [
     name: "Bite The Pie Bakery & Café",
     kind: "Pies",
     address: "39A Vercoe Rd, Beerescourt",
-    why: "Locals name the brisket double cheese and brisket jalapeño pies, and one who followed the tip came back to agree.",
+    bestFor: "Quick lunch",
+    evidence: "single",
+    order: ["brisket double cheese pie", "brisket jalapeño pie"],
+    why: "Brisket is the filling to look for, at a bakery out in Beerescourt.",
     source: PIE_THREAD,
   },
   {
@@ -121,7 +169,10 @@ export const VENUES: readonly Venue[] = [
     name: "NorthEnd FoodBar & Bakery",
     kind: "Pies and bakery",
     address: "707 Te Rapa Rd",
-    why: "Several locals recommend it in the pie thread, steak and mushroom by name.",
+    bestFor: "Takeaway",
+    evidence: "several",
+    order: ["steak and mushroom pie"],
+    why: "A pie stop on Te Rapa Rd where more than one flavour gets a mention.",
     source: PIE_THREAD,
   },
   {
@@ -129,7 +180,10 @@ export const VENUES: readonly Venue[] = [
     name: "Lunchbar Eighty8",
     kind: "Lunch bar",
     address: "88 Rimu St, Maeroa",
-    why: "Recommended by several locals, and known for its boil-up pie.",
+    bestFor: "Quick lunch",
+    evidence: "several",
+    order: ["boil-up pie"],
+    why: "The only boil-up pie in these guides, and locals talk about its seafood too.",
     source: PIE_THREAD,
   },
   {
@@ -137,9 +191,11 @@ export const VENUES: readonly Venue[] = [
     name: "T&S Takeaways",
     kind: "Fish and chips",
     address: "447 Grey St, Hamilton East",
-    why: "Recommended in both the fish and chips thread and the general food threads, with gluten-free fish and chips mentioned.",
-    caveat:
-      "Opinions on price differ. Confirm gluten-free options with the shop.",
+    bestFor: "Takeaway",
+    evidence: "threads",
+    order: ["fish and chips"],
+    why: "It comes up in general food threads, not only the fish and chips one. Gluten-free fish and chips get a mention, but confirm with the shop.",
+    caveat: "Opinions differ on the price and the experience.",
     source: FISH_AND_CHIPS_THREAD,
   },
   {
@@ -147,7 +203,10 @@ export const VENUES: readonly Venue[] = [
     name: "Penang Street Food",
     kind: "Malaysian",
     address: "941A Victoria St",
-    why: "Several diners recommend it, naming the laksa, char kway teow and nasi lemak.",
+    bestFor: "Casual dinner",
+    evidence: "several",
+    order: ["laksa", "char kway teow", "nasi lemak"],
+    why: "Malaysian staples are the draw, from noodle soup to coconut rice.",
     source: MUST_TRY_THREAD,
   },
   {
@@ -155,7 +214,10 @@ export const VENUES: readonly Venue[] = [
     name: "Rice Rice Baby",
     kind: "Vietnamese",
     address: "21/20 Clyde St, Hamilton East",
-    why: "Several locals recommend it for bánh mì, fair prices and an easygoing room.",
+    bestFor: "Quick lunch",
+    evidence: "several",
+    order: ["bánh mì"],
+    why: "An easygoing room and fair prices come up alongside the food.",
     source: FAVOURITES_THREAD,
   },
   {
@@ -163,7 +225,10 @@ export const VENUES: readonly Venue[] = [
     name: "Waikato Udon",
     kind: "Japanese udon",
     address: "395 Grey St",
-    why: "Recommended independently by several locals for its udon and its family-run feel.",
+    bestFor: "Casual dinner",
+    evidence: "several",
+    order: ["udon"],
+    why: "Family-run, and the people who recommend it mention that as well as the noodles.",
     source: MUST_TRY_THREAD,
   },
   {
@@ -171,8 +236,10 @@ export const VENUES: readonly Venue[] = [
     name: "Japanese Donburi-Ya",
     kind: "Japanese rice bowls",
     address: "789 Victoria St",
-    why: "A lunch pick for donburi and katsu.",
-    caveat: "Locals say it mainly opens for weekday lunch.",
+    bestFor: "Quick lunch",
+    evidence: "single",
+    order: ["katsu donburi"],
+    why: "A weekday lunch choice rather than a dinner one, built around rice bowls. Check that it is open before you go.",
     source: FAVOURITES_THREAD,
   },
   {
@@ -180,7 +247,10 @@ export const VENUES: readonly Venue[] = [
     name: "Breeze Indian Restaurant",
     kind: "Indian",
     address: "16 Hood St",
-    why: "A local took the thread’s advice and reported back happy, naming the butter chicken, lamb rogan josh and garlic naan.",
+    bestFor: "Casual dinner",
+    evidence: "single",
+    order: ["butter chicken", "lamb rogan josh", "garlic naan"],
+    why: "One local followed the Indian thread’s advice, then reported back happy.",
     source: INDIAN_THREAD,
   },
   {
@@ -188,7 +258,9 @@ export const VENUES: readonly Venue[] = [
     name: "Thyme Square",
     kind: "Dinner",
     address: "259 Grey St",
-    why: "Recommended in more than one thread as a smarter dinner for a date or a celebration.",
+    bestFor: "Date night",
+    evidence: "threads",
+    why: "The smarter dinner on this list, so save it for a night that matters.",
     source: FAVOURITES_THREAD,
   },
   {
@@ -196,8 +268,9 @@ export const VENUES: readonly Venue[] = [
     name: "Gothenburg",
     kind: "Dinner",
     address: "17 Grantham St",
-    why: "Named in several local threads as a place for a group dinner.",
-    caveat: "Locals put it at the pricier end.",
+    bestFor: "Groups",
+    evidence: "threads",
+    why: "Bring a group and a bigger budget: locals name it for shared celebrations and put it at the pricier end.",
     source: FAVOURITES_THREAD,
   },
   {
@@ -205,7 +278,10 @@ export const VENUES: readonly Venue[] = [
     name: "El Mexicano Zapata Cantina",
     kind: "Mexican",
     address: "211 Victoria St",
-    why: "Recommended in more than one thread. The nachos come up again and again.",
+    bestFor: "Casual dinner",
+    evidence: "threads",
+    order: ["nachos"],
+    why: "Nachos come up again and again when locals talk about this cantina.",
     source: MUST_TRY_THREAD,
   },
   {
@@ -213,7 +289,9 @@ export const VENUES: readonly Venue[] = [
     name: "Mr. Pickles",
     kind: "Shared plates",
     address: "Riverbank Lane, 298 Victoria St",
-    why: "Several locals recommend the food for a shared dinner.",
+    bestFor: "Groups",
+    evidence: "several",
+    why: "Come to share: the food suits a table that wants to try a bit of everything.",
     caveat: "Some report uneven service.",
     source: MUST_TRY_THREAD,
   },
@@ -222,7 +300,10 @@ export const VENUES: readonly Venue[] = [
     name: "Last Place Bar",
     kind: "Burgers and bar",
     address: "54 Collingwood St",
-    why: "The smash burger is named in several local comments.",
+    bestFor: "Casual dinner",
+    evidence: "several",
+    order: ["smash burger"],
+    why: "A burger and a bar in the same place, for a less formal night out.",
     source: FAVOURITES_THREAD,
   },
 ];

@@ -1,9 +1,10 @@
 ## ADDED Requirements
 
 ### Requirement: A venue entry says what sets it apart
-Each venue entry SHALL show one best-for label, one line saying how widely
-the venue is recommended, and an "Order" line naming dishes when any are
-recorded. A recorded caveat SHALL be labelled "Mixed views" and be visually
+Each venue entry SHALL show one best-for label and an "Order" line naming
+dishes when any are recorded. Each entry other than the top pick, whose reason
+stands in its place, SHALL show one line saying how widely the venue is
+recommended. A recorded caveat SHALL be labelled "Mixed views" and be visually
 distinct from the reason.
 
 #### Scenario: Dishes to order
@@ -15,7 +16,7 @@ distinct from the reason.
 - **THEN** its entry shows no "Order" line
 
 #### Scenario: Best for and evidence
-- **WHEN** a visitor reads any venue entry
+- **WHEN** a visitor reads a venue entry that is not the top pick
 - **THEN** it shows one best-for label and one line saying how widely the venue is recommended
 
 #### Scenario: Caveat
