@@ -5,26 +5,17 @@ import { ActivityRow } from "@/components/activities/activity-row";
 import { WeeklyPicks } from "@/components/home/weekly-picks";
 import { ExhibitionGrid } from "@/components/whats-on/exhibition-grid";
 import { formatCount, formatShortRange } from "@/lib/activities/format";
-import type { DayRow } from "@/lib/activities/home-sections";
+import type { DayRow, Shortcut } from "@/lib/activities/home-sections";
 import type { WeekRange } from "@/lib/dates/week-range";
 import { FOOD_GUIDES } from "@/lib/food/guides";
 import type { Activity } from "@/types/activity";
 import type { WeeklyGuide } from "@/types/weekly-guide";
 
-const SHORTCUTS = [
-  { href: "/whats-on?tier=all&when=today", label: "Today" },
-  { href: "/whats-on?tier=all&when=weekend", label: "This weekend" },
-  { href: "/whats-on?tier=all&cost=free", label: "Free" },
-  { href: "/whats-on?tier=all&category=family", label: "Family" },
-  { href: "/whats-on?tier=regular", label: "Every week" },
-  { href: "/whats-on?tier=exhibitions", label: "Exhibitions" },
-  { href: "/eat", label: "Eat" },
-];
-
 interface HomePageProps {
   /** The published picks for the current week, when the editors have any. */
   guide: WeeklyGuide | null;
   currentWeek: WeekRange;
+  shortcuts: Shortcut[];
   /** One-off events from today to the end of next week. */
   comingUp: DayRow[];
   comingUpHref: string;
@@ -36,6 +27,7 @@ interface HomePageProps {
 export function HomePage({
   guide,
   currentWeek,
+  shortcuts,
   comingUp,
   comingUpHref,
   everyWeek,
@@ -92,7 +84,7 @@ export function HomePage({
             aria-label="Shortcuts"
             className="-mx-[18px] flex gap-2 overflow-x-auto px-[18px] [scrollbar-width:none] md:mx-0 md:flex-wrap md:justify-center md:px-0"
           >
-            {SHORTCUTS.map((shortcut) => (
+            {shortcuts.map((shortcut) => (
               <Link
                 key={shortcut.label}
                 href={shortcut.href}

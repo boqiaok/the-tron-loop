@@ -7,7 +7,12 @@ import {
   seriesKey,
 } from "./occurrences";
 import { ACTIVITY_TIME_ZONE } from "../dates/week-range";
-import type { Activity, ActivityDate, ActivityFilters } from "@/types/activity";
+import type {
+  Activity,
+  ActivityDate,
+  ActivityFilterOptions,
+  ActivityFilters,
+} from "@/types/activity";
 
 /**
  * The Every week tab: each session that comes back weekly is one row, with
@@ -169,4 +174,19 @@ export function filterRecurring(
       return true;
     });
   });
+}
+
+/**
+ * A week's category counts with the weekly-rule activities added. The API
+ * counts dated listings only, and these run every week without a date in it.
+ */
+export function addRecurringCounts(
+  categories: ActivityFilterOptions["categories"],
+  recurring: Activity[],
+): ActivityFilterOptions["categories"] {
+  const counts = new Map(categories.map((item) => [item.category, item.count]));
+  for (const { category } of recurring) {
+    counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
+  return [...counts].map(([category, count]) => ({ category, count }));
 }

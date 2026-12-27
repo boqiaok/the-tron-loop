@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { filterRecurring, groupWeeklySessions } from "./weekly-sessions";
+import {
+  addRecurringCounts,
+  filterRecurring,
+  groupWeeklySessions,
+} from "./weekly-sessions";
 import { EMPTY_FILTERS } from "./filters";
 import type { Activity, ActivityDate } from "@/types/activity";
 
@@ -98,5 +102,23 @@ describe("filterRecurring", () => {
   it("keeps weekend and evening sessions for those filters", () => {
     expect(filterRecurring([chat, quiz], { ...EMPTY_FILTERS, when: "weekend" })).toEqual([quiz]);
     expect(filterRecurring([chat, quiz], { ...EMPTY_FILTERS, when: "evening" })).toEqual([quiz]);
+  });
+});
+
+describe("addRecurringCounts", () => {
+  it("adds weekly-rule activities to their category, new categories included", () => {
+    const counts = addRecurringCounts(
+      [{ category: "family", count: 2 }],
+      [
+        activity("storytime", []),
+        activity("english", [], { category: "community" }),
+        activity("chat", [], { category: "community" }),
+      ],
+    );
+
+    expect(counts).toEqual([
+      { category: "family", count: 3 },
+      { category: "community", count: 2 },
+    ]);
   });
 });
