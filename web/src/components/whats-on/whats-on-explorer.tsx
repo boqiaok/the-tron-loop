@@ -300,6 +300,9 @@ export function WhatsOnExplorer({
           >
             {LISTING_TIERS.map((item) => {
               const active = item.value === tier;
+              // A tab with nothing in it this week is left out unless it is
+              // the one open.
+              if (!active && tierCount(item.value) === 0) return null;
               return (
                 <button
                   key={item.label}
