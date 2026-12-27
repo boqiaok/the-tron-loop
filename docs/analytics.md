@@ -35,8 +35,7 @@ Not collected:
 - Session recordings, surveys or performance metrics.
 - Anything from `/admin` pages.
 - Anything from browsers that send Do Not Track.
-- Text typed into the planner, names or email addresses. Visitors are never
-  identified.
+- Names, email addresses or any free text. Visitors are never identified.
 
 PostHog drops known bots and crawlers.
 
@@ -47,42 +46,34 @@ PostHog drops known bots and crawlers.
 | `$pageview` | Every navigation on a public page | PostHog's own: URL, path, referrer, `utm_source`, `utm_medium`, `utm_campaign` |
 | `venue_click` | A maps, source or website link on a food guide | `venue_slug`, `guide`, `link`: `map`, `source` or `website` |
 | `outbound_click` | "View original listing" or "View listing" on an activity page | `activity_slug` |
-| `calendar_added` | A `.ics` download | `source`: `activity` (with `activity_slug`) or `plan` |
+| `calendar_added` | A `.ics` download | `activity_slug` |
 | `share` | The Share button | `path` |
-| `planner_submitted` | A planner request is sent | none |
-| `plan_built` | A day plan is returned. A plan restored after visiting an activity page is not counted again. | `stops` |
 
 Add or change an event in `AnalyticsEvents` in
 `web/src/lib/analytics/posthog.ts`, then update this table.
 
 ## Reading the GOALS metrics
 
-Create these insights once in PostHog, under **Product analytics → New
-insight**, and save them to a dashboard named "Growth".
+Open the **Growth** dashboard in PostHog
+(https://us.posthog.com/project/796696/dashboard/2523148). Every insight on
+it except the last counts only events with `$geoip_country_code = NZ`. In
+December 2026 almost all raw traffic came from crawlers that PostHog's bot
+filter did not catch: desktop Chrome from China, Singapore, Hong Kong,
+Mexico and the United States, opening one activity page directly. Without
+this filter MAU reads about fifty times too high.
 
-- **MAU (monthly active visitors)**:
-  1. Create a **Trends** insight.
-  2. Set the event to `Pageview` and the measure to **Unique users**.
-  3. Set the interval to **Month**, or use the **Rolling 30 days**
-     aggregation if it is offered.
-  4. This is the number for the 2,000 MAU target.
-- **WAU (weekly active visitors)**: the same insight with the interval set
-  to **Week**.
-- **Weekly returning rate**:
-  1. Create a **Retention** insight.
-  2. Set both the start event and the return event to `Pageview`, and the
-     period to **Week**.
-  3. The "Week 1" column is the share of a week's visitors who came back
-     the next week.
-- **Channels**:
-  1. Open **Web analytics** and break traffic down by **UTM source** and by
-     **Referring domain**.
-  2. Tag every community post link, for example
-     `?utm_source=facebook&utm_medium=social&utm_campaign=2026-12-14`.
-- **Key actions**:
-  1. Create a **Trends** insight with the custom events above, measured as
-     **Unique users** per week.
-  2. Divide by WAU to get the share of visitors who did each action.
+| Insight | What it shows |
+|---|---|
+| MAU: monthly active visitors | `Pageview`, measured as **Monthly active users** (rolling 30 days) per day. This is the number for the 2,000 MAU target. |
+| WAU: weekly active visitors | `Pageview`, measured as **Weekly active users** (rolling 7 days) per day. |
+| Weekly returning rate | Recurring **Retention**, `Pageview` to `Pageview`, by week. The "Week 1" column is the share of a week's visitors who came back the next week. |
+| Visitors by UTM source | Unique visitors per week, broken down by `utm_source`. |
+| Visitors by referring domain | Unique visitors per week, broken down by `$referring_domain`. |
+| Key actions | Unique visitors per week for each custom event. Divide by WAU to get the share of visitors who did each action. |
+| Traffic check: all visitors by country | Unfiltered unique visitors per week by country. Watch it to see whether crawler traffic changes or real visitors arrive from outside New Zealand. |
+
+Tag every community post link so it shows under UTM source, for example
+`?utm_source=facebook&utm_medium=social&utm_campaign=2026-12-14`.
 
 ## Known biases
 
@@ -90,6 +81,7 @@ insight**, and save them to a dashboard named "Growth".
   several devices, and in-app browsers (Facebook, Instagram) that keep
   separate storage all create a new anonymous ID. So MAU reads high and
   returning rates read low. Trends remain comparable week to week.
-- **Undercounts**: ad blockers that still block `/ph`, and browsers with Do
-  Not Track, are not counted. Compare page views with Cloudflare Web
+- **Undercounts**: the Growth dashboard leaves out visitors outside New
+  Zealand. Ad blockers that still block `/ph`, and browsers with Do Not
+  Track, are not counted at all. Compare page views with Cloudflare Web
   Analytics to estimate the gap.

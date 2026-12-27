@@ -157,8 +157,8 @@ export class ActivityBlurbsService {
     apiKey: string,
     activities: Activity[],
   ): Promise<Map<number, string> | null> {
-    if (!this.quota.tryConsume('blurb')) {
-      this.warn('Daily Gemini budget for listing blurbs is used up.');
+    if (!this.quota.tryConsume()) {
+      this.warn('Daily Gemini budget is used up.');
       return null;
     }
 

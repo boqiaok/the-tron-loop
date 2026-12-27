@@ -47,38 +47,6 @@ browser that signals Do Not Track.
 - **WHEN** a browser with `navigator.doNotTrack === "1"` opens `/`
 - **THEN** no request is sent to `/ph/*`
 
-### Requirement: Key actions are recorded
-The public site SHALL record:
-
-- `outbound_click` when a visitor opens an activity's organiser listing;
-- `calendar_added` when a calendar file is downloaded;
-- `share` when the share button is used;
-- `planner_submitted` when a planner request is sent;
-- `plan_built` when a day plan is returned.
-
-Activity events SHALL carry `activity_slug`.
-
-#### Scenario: Organiser link
-- **WHEN** a visitor opens the organiser listing from `/activities/night-market`
-- **THEN** one `outbound_click` event is recorded with `activity_slug` `night-market`
-
-#### Scenario: Calendar download from a plan
-- **WHEN** a visitor downloads the calendar file for a built plan
-- **THEN** one `calendar_added` event is recorded with `source` `plan` and no `activity_slug`
-
-#### Scenario: Plan build fails
-- **WHEN** the itinerary request fails with a network error
-- **THEN** no `plan_built` event is recorded
-
-### Requirement: No personal data in events
-Custom events SHALL carry only the properties listed in this spec. They
-SHALL NOT include planner text typed by the visitor, email addresses or any
-other free text.
-
-#### Scenario: Planner text is not sent
-- **WHEN** a visitor submits "free things with kids on Saturday" to the planner
-- **THEN** the `planner_submitted` event has no property containing that text
-
 ### Requirement: Metrics are documented
 The repository SHALL document where the analytics data lives, every event
 name and property, how MAU, WAU and the weekly returning rate are read in
@@ -87,6 +55,31 @@ PostHog, and the known biases.
 #### Scenario: Reading MAU
 - **WHEN** someone follows the MAU steps in `docs/analytics.md`
 - **THEN** they reach a PostHog insight showing unique visitors for the last 30 days
+
+### Requirement: Visitor actions are recorded
+The public site SHALL record:
+
+- `outbound_click` when a visitor opens an activity's organiser listing;
+- `calendar_added` when a calendar file is downloaded;
+- `share` when the share button is used.
+
+`outbound_click` and `calendar_added` SHALL carry `activity_slug`.
+
+#### Scenario: Organiser link
+- **WHEN** a visitor opens the organiser listing from `/activities/night-market`
+- **THEN** one `outbound_click` event is recorded with `activity_slug` `night-market`
+
+#### Scenario: Calendar download
+- **WHEN** a visitor downloads the calendar file from `/activities/night-market`
+- **THEN** one `calendar_added` event is recorded with `activity_slug` `night-market` and no other property
+
+### Requirement: Events carry no personal data
+Custom events SHALL carry only the properties listed in this spec. They
+SHALL NOT include email addresses or any free text.
+
+#### Scenario: Share carries only the path
+- **WHEN** a visitor uses the share button on `/activities/night-market`
+- **THEN** the `share` event has the property `path` and no other property
 
 ### Requirement: Venue link clicks are recorded
 The public site SHALL record a `venue_click` event when a visitor opens a

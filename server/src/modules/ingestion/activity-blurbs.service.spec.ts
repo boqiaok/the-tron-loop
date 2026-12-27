@@ -122,10 +122,10 @@ describe('Listing blurbs', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it('stops when the daily budget for blurbs is used up', async () => {
+  it('stops when the daily Gemini budget is used up', async () => {
     await service({
       pending: [activity('a', 'A', 'Text.')],
-      dailyLimit: 1,
+      dailyLimit: 0,
     }).draftMissing(now);
 
     expect(createInteraction).not.toHaveBeenCalled();

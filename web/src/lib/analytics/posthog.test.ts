@@ -22,16 +22,18 @@ describe("dropAdminEvents", () => {
 describe("capture", () => {
   beforeEach(() => posthogCapture.mockClear());
 
-  it("Planner text is not sent", () => {
-    // Type-checked by `next build`: planner_submitted accepts no properties.
-    const sendTypedText = () =>
-      // @ts-expect-error typed planner text must not be accepted
-      capture("planner_submitted", { text: "free things with kids on Saturday" });
-    expect(sendTypedText).toBeTypeOf("function");
+  it("Share carries only the path", () => {
+    // Type-checked by `next build`: share accepts `path` and nothing else.
+    const sendFreeText = () =>
+      // @ts-expect-error free text must not be accepted
+      capture("share", { path: "/activities/night-market", text: "see you there" });
+    expect(sendFreeText).toBeTypeOf("function");
 
-    capture("planner_submitted");
+    capture("share", { path: "/activities/night-market" });
 
-    expect(posthogCapture).toHaveBeenCalledExactlyOnceWith("planner_submitted", {});
+    expect(posthogCapture).toHaveBeenCalledExactlyOnceWith("share", {
+      path: "/activities/night-market",
+    });
   });
 
   it("sends an activity event with its slug", () => {

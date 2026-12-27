@@ -1,49 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { buildActivityIcs } from "@/lib/activities/ics";
 import { capture } from "@/lib/analytics/posthog";
-import { startPlanAround } from "@/lib/discovery/plan-request";
-import { cn } from "@/lib/utils";
 import type { Activity, ActivityDate } from "@/types/activity";
-
-export interface PlanSeed {
-  title: string;
-  dateId: string;
-  localDate: string;
-  startTime: string;
-  endTime: string | null;
-}
-
-/** Starts a plan for that day with this activity already in it. */
-export function AddToPlanButton({
-  seed,
-  label = "Add to my plan",
-  className,
-}: {
-  seed: PlanSeed;
-  label?: string;
-  className?: string;
-}) {
-  const router = useRouter();
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        startPlanAround(seed);
-        router.push("/plan");
-      }}
-      className={cn(
-        "rounded-full bg-action p-3 text-center text-[15px] font-semibold whitespace-nowrap text-white hover:bg-action-hover",
-        className,
-      )}
-    >
-      {label}
-    </button>
-  );
-}
 
 export function CalendarButton({
   activity,
@@ -62,7 +23,7 @@ export function CalendarButton({
     link.download = `${activity.slug}.ics`;
     link.click();
     URL.revokeObjectURL(url);
-    capture("calendar_added", { source: "activity", activity_slug: activity.slug });
+    capture("calendar_added", { activity_slug: activity.slug });
   }
 
   return (

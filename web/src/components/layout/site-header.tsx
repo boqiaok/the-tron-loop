@@ -7,15 +7,15 @@ import { BrandLogo } from "@/components/layout/brand-logo";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Plan", match: (path: string) => path === "/" || path === "/plan" },
+  { href: "/", label: "This week", match: (path: string) => path === "/" },
   { href: "/whats-on", label: "What’s on", match: (path: string) => path === "/whats-on" || path.startsWith("/activities/") },
   { href: "/about", label: "About", match: (path: string) => path === "/about" },
 ];
 
-/** Three destinations only: Plan, What’s on and About. */
+/** Three destinations only: This week, What’s on and About. */
 export function SiteHeader() {
   const pathname = usePathname();
-  const [plan, whatsOn, about] = NAV_ITEMS;
+  const [thisWeek, whatsOn, about] = NAV_ITEMS;
 
   return (
     <header
@@ -51,7 +51,7 @@ export function SiteHeader() {
         </nav>
       </div>
 
-      {/* Mobile: logo + About, then a two-column Plan / What’s on tab bar.
+      {/* Mobile: logo + About, then a two-column This week / What’s on tab bar.
           Detail pages hide it and show their own back bar instead. */}
       <div className="md:hidden">
         <div className="flex h-14 items-center justify-between px-[18px]">
@@ -70,7 +70,7 @@ export function SiteHeader() {
           </Link>
         </div>
         <nav aria-label="Main navigation" className="grid grid-cols-2">
-          {[plan, whatsOn].map((item) => {
+          {[thisWeek, whatsOn].map((item) => {
             const active = item.match(pathname);
             return (
               <Link
