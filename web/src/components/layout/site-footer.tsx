@@ -23,7 +23,7 @@ export function SiteFooter() {
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="text-meta hover:text-foreground">
+    <Link href={href} className="-my-3 inline-block py-3 text-meta hover:text-foreground">
       {children}
     </Link>
   );

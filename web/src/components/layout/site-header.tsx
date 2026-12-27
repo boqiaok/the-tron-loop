@@ -65,7 +65,7 @@ export function SiteHeader() {
             href={about.href}
             aria-current={about.match(pathname) ? "page" : undefined}
             className={cn(
-              "text-[13px] hover:no-underline",
+              "-mx-3 inline-block px-3 py-3 text-[13px] hover:no-underline",
               about.match(pathname) ? "font-semibold text-foreground" : "text-meta",
             )}
           >

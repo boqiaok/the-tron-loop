@@ -203,7 +203,8 @@ export function VenueLink({
       onClick={() =>
         capture("venue_click", { venue_slug: venue.slug, guide, link })
       }
-      className="font-medium text-action"
+      // The padding and negative margin give a 40px tap area without moving the text.
+      className="-my-2.5 inline-block py-2.5 font-medium text-action"
     >
       {children}
     </a>
