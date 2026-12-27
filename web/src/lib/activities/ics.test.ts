@@ -73,4 +73,33 @@ describe("buildActivityIcs", () => {
     // 14 Apr 2027 23:59:59 in Hamilton (UTC+12 after daylight saving ends)
     expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=20270414T115959Z\r\n");
   });
+
+  it("does not repeat a city the address already names", () => {
+    const ics = buildActivityIcs(
+      {
+        title: "Corner",
+        summary: null,
+        venue: {
+          id: "v",
+          name: "Campus",
+          address: "Knighton Road, Hamilton",
+          suburb: null,
+          city: "Hamilton",
+          latitude: null,
+          longitude: null,
+        },
+        sourceUrl: null,
+      },
+      {
+        id: "date-4",
+        startsAt: "2027-01-08T01:00:00.000Z",
+        endsAt: null,
+        isAllDay: false,
+        recurrenceRule: null,
+        timezone: "Pacific/Auckland",
+      },
+    );
+
+    expect(ics).toContain("LOCATION:Campus\\, Knighton Road\\, Hamilton\r\n");
+  });
 });

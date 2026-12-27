@@ -188,7 +188,7 @@ function HomeSection({
         <Link
           href={href}
           aria-label={`See all: ${title}`}
-          className="text-sm font-medium whitespace-nowrap text-action md:text-[15px]"
+          className="-my-3 inline-block py-3 text-sm font-medium whitespace-nowrap text-action md:text-[15px]"
         >
           See all →
         </Link>

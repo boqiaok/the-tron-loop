@@ -18,7 +18,14 @@ export function buildActivityIcs(
     ? new Date(date.endsAt)
     : new Date(start.getTime() + 60 * 60 * 1000);
   const location = activity.venue
-    ? [activity.venue.name, activity.venue.address, activity.venue.city]
+    ? [
+        activity.venue.name,
+        activity.venue.address,
+        // Many stored addresses already end with the city.
+        activity.venue.address?.includes(activity.venue.city ?? "\n")
+          ? null
+          : activity.venue.city,
+      ]
         .filter(Boolean)
         .join(", ")
     : null;
