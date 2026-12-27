@@ -25,6 +25,18 @@ honoured.
 - **WHEN** a visitor opens `/whats-on?tier=highlights` in a week with no highlights
 - **THEN** the Highlights tab is selected and its empty message is shown
 
+### Requirement: Tabs with nothing in them are left out
+A listing tab whose count for the chosen week is zero SHALL NOT be shown,
+unless it is the selected tab.
+
+#### Scenario: Week without highlights
+- **WHEN** a visitor opens `/whats-on` in a week with no highlights
+- **THEN** the tabs are Every week, Exhibitions and Everything, each with a count above zero
+
+#### Scenario: Empty tab opened by its address
+- **WHEN** a visitor opens `/whats-on?tier=highlights` in a week with no highlights
+- **THEN** the Highlights tab is shown as selected
+
 ### Requirement: Category counts match the Everything tab
 The category counts beside the listing SHALL include every activity the
 Everything tab lists for that week, weekly activities included.
