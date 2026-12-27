@@ -35,7 +35,9 @@ export async function generateMetadata({
       locale: "en_NZ",
       title: activity.title,
       description,
-      images: activity.imageUrl ? [activity.imageUrl] : undefined,
+      // Setting openGraph here replaces the site-wide share image, so an
+      // activity without a photo names it again.
+      images: [activity.imageUrl ?? "/opengraph-image"],
     },
   };
 }

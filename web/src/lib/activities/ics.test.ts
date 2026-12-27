@@ -24,6 +24,8 @@ describe("buildActivityIcs", () => {
         startsAt: "2026-09-26T01:00:00.000Z",
         endsAt: "2026-09-26T04:00:00.000Z",
         isAllDay: false,
+        recurrenceRule: null,
+        timezone: "Pacific/Auckland",
       },
       new Date("2026-09-20T00:00:00Z"),
     );
@@ -35,5 +37,23 @@ describe("buildActivityIcs", () => {
       "LOCATION:Waikato Museum\\, 1 Grantham St\\, Hamilton\r\n",
     );
     expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
+  });
+
+  it("writes a weekly activity as a repeating event in local time", () => {
+    const ics = buildActivityIcs(
+      { title: "Agora Church Converse", summary: null, venue: null, sourceUrl: null },
+      {
+        id: "date-2",
+        startsAt: "2026-10-14T06:00:00.000Z", // Wed 19:00 in Hamilton
+        endsAt: "2026-10-14T07:30:00.000Z",
+        isAllDay: false,
+        recurrenceRule: "FREQ=WEEKLY;BYDAY=WE",
+        timezone: "Pacific/Auckland",
+      },
+    );
+
+    expect(ics).toContain("DTSTART;TZID=Pacific/Auckland:20261014T190000\r\n");
+    expect(ics).toContain("DTEND;TZID=Pacific/Auckland:20261014T203000\r\n");
+    expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=WE\r\n");
   });
 });
