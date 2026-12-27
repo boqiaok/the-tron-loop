@@ -22,7 +22,7 @@ export const WHATS_ON_SCOPES: Array<{
   { value: "past", label: "Past weeks", shortLabel: "Past" },
 ];
 
-/** The tabs that split a week's listings; Highlights opens by default. */
+/** The tabs that split a week's listings. */
 export const LISTING_TIERS: Array<{ value: ListingTier | undefined; label: string }> = [
   { value: "highlights", label: "Highlights" },
   { value: "regular", label: "Every week" },
@@ -30,7 +30,13 @@ export const LISTING_TIERS: Array<{ value: ListingTier | undefined; label: strin
   { value: undefined, label: "Everything" },
 ];
 
-export const DEFAULT_TIER: ListingTier = "highlights";
+/** The tab opened when the address names none; undefined is Everything. */
+export type DefaultTier = "highlights" | undefined;
+
+/** Highlights, unless the week has none and the tab would be empty. */
+export function getDefaultTier(tiers: { highlights: number }): DefaultTier {
+  return tiers.highlights > 0 ? "highlights" : undefined;
+}
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -55,7 +61,10 @@ export function parseScope(searchParams: SearchParams): WhatsOnScope {
 }
 
 /** Reads the shareable filter state from the URL. Location is never stored. */
-export function parseFilters(searchParams: SearchParams): ActivityFilters {
+export function parseFilters(
+  searchParams: SearchParams,
+  defaultTier: DefaultTier,
+): ActivityFilters {
   const q = single(searchParams.q)?.trim();
   const cost = single(searchParams.cost);
   const when = single(searchParams.when);
@@ -70,23 +79,31 @@ export function parseFilters(searchParams: SearchParams): ActivityFilters {
     includeCancelled: single(searchParams.cancelled) === "show",
     costType: cost === "free" || cost === "paid" ? cost : undefined,
     categories: [...new Set<ActivityCategory>(categories)],
-    tier: parseTier(single(searchParams.tier)),
+    tier: parseTier(single(searchParams.tier), defaultTier),
     when: WHEN_VALUES.has(when as WhenFilter) ? (when as WhenFilter) : undefined,
     suburb: suburb && suburb.length <= 120 ? suburb : undefined,
     page: 1,
   };
 }
 
-function parseTier(value: string | undefined): ListingTier | undefined {
+function parseTier(
+  value: string | undefined,
+  defaultTier: DefaultTier,
+): ListingTier | undefined {
   if (value === "all") return undefined;
   return LISTING_TIERS.find((tier) => tier.value && tier.value === value)
-    ?.value ?? DEFAULT_TIER;
+    ?.value ?? defaultTier;
 }
 
+/**
+ * The query for a listing. The tier is left out only for Highlights in a week
+ * that opens on Highlights, so the address always reopens the same tab.
+ */
 export function toSearchParams(
   scope: WhatsOnScope,
   week: string | undefined,
   filters: ActivityFilters,
+  defaultTier: DefaultTier,
 ): URLSearchParams {
   const params = new URLSearchParams();
   if (scope !== "this-week") params.set("scope", scope);
@@ -94,7 +111,8 @@ export function toSearchParams(
   if (filters.q) params.set("q", filters.q);
   if (filters.categories.length)
     params.set("category", filters.categories.join(","));
-  if (filters.tier !== DEFAULT_TIER) params.set("tier", filters.tier ?? "all");
+  if (filters.tier !== "highlights" || defaultTier !== "highlights")
+    params.set("tier", filters.tier ?? "all");
   if (filters.costType) params.set("cost", filters.costType);
   if (filters.when) params.set("when", filters.when);
   if (filters.suburb) params.set("suburb", filters.suburb);

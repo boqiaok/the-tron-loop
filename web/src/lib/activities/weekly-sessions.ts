@@ -14,7 +14,7 @@ import type { Activity, ActivityDate, ActivityFilters } from "@/types/activity";
  * the branches and times it runs at this week, grouped by who it is for.
  */
 
-const SHORT_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export const SHORT_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export interface WeeklySession {
   activity: Activity;

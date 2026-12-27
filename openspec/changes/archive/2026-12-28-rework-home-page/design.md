@@ -53,8 +53,10 @@ Three shapes were considered.
 | Exhibitions on now | `getActivities`, tier `exhibitions`, current week | 4 | `/whats-on?tier=exhibitions` |
 | Where to eat | `FOOD_GUIDES` | 4 links | `/eat` |
 
-"Coming up" spans two weeks because a single week is often empty. Rows show
-their day, so no day grouping is needed. Its "See all" link goes to this week
+"Coming up" spans two weeks because a single week is often empty. The API
+lists one week per request, so the page asks for each week and merges them.
+`ActivityRow` takes an optional day label for these rows, so no day grouping
+is needed. Its "See all" link goes to this week
 when this week has highlights, otherwise to next week.
 
 Rows reuse `ActivityRow`; exhibitions reuse the existing exhibition card. No
@@ -90,8 +92,10 @@ no extra request. The canonical URL keeps following the tier actually shown.
 
 ## Risks / Trade-offs
 
-- The home page still makes four API calls per request, so server load does
-  not change.
+- The home page makes five API calls per request instead of four, all in
+  parallel.
+- The Everything tab on `/whats-on` now includes weekly-rule activities, so a
+  home search finds them.
 - Removing the weekend filter chips and "Near me" from `/` loses a feature
   nobody is recorded using → the same filters remain on `/whats-on`.
 - "This week" as the nav label while "Coming up" includes next week → kept,

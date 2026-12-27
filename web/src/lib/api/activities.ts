@@ -97,22 +97,6 @@ export function getActivityFilterOptions(
   );
 }
 
-export async function getActivityCount(range: ActivityRange): Promise<number> {
-  const { from, to } = upcomingRange(range);
-  const searchParams = new URLSearchParams({
-    from,
-    to,
-    page: "1",
-    limit: "1",
-    sort: "asc",
-  });
-  const page = await fetchJson<PaginatedActivities>(
-    `/activities?${searchParams}`,
-  );
-
-  return page.total;
-}
-
 /** One public activity, or null when it does not exist or is not public. */
 export async function getActivity(slug: string): Promise<Activity | null> {
   const response = await fetch(

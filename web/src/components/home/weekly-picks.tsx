@@ -18,11 +18,9 @@ import type { WeeklyGuide, WeeklyGuideItem } from "@/types/weekly-guide";
 export function WeeklyPicks({
   guide,
   rangeLabel,
-  weekTotal,
 }: {
   guide: WeeklyGuide;
   rangeLabel: string;
-  weekTotal: number;
 }) {
   return (
     <section
@@ -43,15 +41,14 @@ export function WeeklyPicks({
             </Link>
           </h2>
           <span className="text-sm text-muted-foreground">
-            {rangeLabel} · Chosen from {weekTotal} listings
+            {rangeLabel}
           </span>
         </div>
         <Link
-          href="/whats-on"
+          href="/picks"
           className="text-sm font-medium whitespace-nowrap text-action md:text-[15px]"
         >
-          <span className="md:hidden">Highlights</span>
-          <span className="hidden md:inline">See all highlights →</span>
+          See all →
         </Link>
       </div>
 

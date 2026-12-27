@@ -1,36 +1,49 @@
+import { Search } from "lucide-react";
 import Link from "next/link";
 
-import { WeekendPicks } from "@/components/home/weekend-picks";
+import { ActivityRow } from "@/components/activities/activity-row";
 import { WeeklyPicks } from "@/components/home/weekly-picks";
-import {
-  formatCount,
-  formatDayRange,
-  formatShortRange,
-} from "@/lib/activities/format";
+import { ExhibitionGrid } from "@/components/whats-on/exhibition-grid";
+import { formatCount, formatShortRange } from "@/lib/activities/format";
+import type { DayRow } from "@/lib/activities/home-sections";
 import type { WeekRange } from "@/lib/dates/week-range";
-import type { Activity, ActivityFilterOptions } from "@/types/activity";
+import { FOOD_GUIDES } from "@/lib/food/guides";
+import type { Activity } from "@/types/activity";
 import type { WeeklyGuide } from "@/types/weekly-guide";
 
+const SHORTCUTS = [
+  { href: "/whats-on?tier=all&when=today", label: "Today" },
+  { href: "/whats-on?tier=all&when=weekend", label: "This weekend" },
+  { href: "/whats-on?tier=all&cost=free", label: "Free" },
+  { href: "/whats-on?tier=all&category=family", label: "Family" },
+  { href: "/whats-on?tier=regular", label: "Every week" },
+  { href: "/whats-on?tier=exhibitions", label: "Exhibitions" },
+  { href: "/eat", label: "Eat" },
+];
+
 interface HomePageProps {
-  weekend: { range: { from: string; to: string }; activities: Activity[]; total: number };
   /** The published picks for the current week, when the editors have any. */
   guide: WeeklyGuide | null;
   currentWeek: WeekRange;
-  /** This week's listings from today, by listing tier. */
-  tiers: ActivityFilterOptions["tiers"];
-  nextWeek: WeekRange;
-  nextWeekTotal: number;
+  /** One-off events from today to the end of next week. */
+  comingUp: DayRow[];
+  comingUpHref: string;
+  everyWeek: DayRow[];
+  exhibitions: Activity[];
 }
 
+/** A feed of real listings. A section with nothing in it is left out. */
 export function HomePage({
-  weekend,
   guide,
   currentWeek,
-  tiers,
-  nextWeek,
-  nextWeekTotal,
+  comingUp,
+  comingUpHref,
+  everyWeek,
+  exhibitions,
 }: HomePageProps) {
-  const weekTotal = tiers.highlights + tiers.regular + tiers.exhibitions;
+  const hasListings =
+    guide || comingUp.length || everyWeek.length || exhibitions.length;
+
   return (
     <main>
       <section className="border-b bg-card">
@@ -49,123 +62,154 @@ export function HomePage({
               week.
             </p>
           </div>
+
+          <form
+            action="/whats-on"
+            role="search"
+            className="flex w-full max-w-[640px] items-center gap-2 md:gap-3"
+          >
+            <input type="hidden" name="tier" value="all" />
+            <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[11px] border border-line bg-field px-3.5 focus-within:ring-3 focus-within:ring-ring/30 md:h-11 md:gap-2.5 md:rounded-[12px] md:px-4">
+              <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              <span className="sr-only">Search activities</span>
+              <input
+                type="search"
+                name="q"
+                maxLength={100}
+                placeholder="Search activities, venues or suburbs"
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground md:text-[15px]"
+              />
+            </label>
+            <button
+              type="submit"
+              className="h-10 shrink-0 rounded-[11px] bg-primary px-3.5 text-sm font-semibold text-primary-foreground md:h-11 md:rounded-[12px] md:px-5 md:text-[15px]"
+            >
+              Search
+            </button>
+          </form>
+
+          <nav
+            aria-label="Shortcuts"
+            className="-mx-[18px] flex gap-2 overflow-x-auto px-[18px] [scrollbar-width:none] md:mx-0 md:flex-wrap md:justify-center md:px-0"
+          >
+            {SHORTCUTS.map((shortcut) => (
+              <Link
+                key={shortcut.label}
+                href={shortcut.href}
+                className="shrink-0 rounded-full border border-line bg-card px-3.5 py-[7px] text-[13px] whitespace-nowrap text-secondary-foreground hover:bg-secondary hover:text-secondary-foreground hover:no-underline md:text-sm"
+              >
+                {shortcut.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
 
       {guide ? (
-        <WeeklyPicks
-          guide={guide}
-          rangeLabel={formatShortRange(currentWeek)}
-          weekTotal={weekTotal}
-        />
-      ) : (
-        <WeekendPicks
-          activities={weekend.activities}
-          range={weekend.range}
-          rangeLabel={formatDayRange(weekend.range)}
-          weekendTotal={weekend.total}
-          highlightsTotal={tiers.highlights}
-        />
-      )}
+        <WeeklyPicks guide={guide} rangeLabel={formatShortRange(currentWeek)} />
+      ) : null}
 
-      <section
-        aria-labelledby="browse-heading"
-        className="mx-auto flex max-w-[1120px] flex-col gap-3 px-[18px] pb-8 md:gap-4 md:px-8 md:pb-10"
-      >
-        <h2 id="browse-heading" className="text-lg md:text-xl">
-          Browse the week
-        </h2>
-        <div className="grid gap-3 md:grid-cols-3 md:gap-4">
-          <TierCard
-            href="/whats-on"
-            eyebrow="Highlights"
-            title={formatCount(tiers.highlights, "one-off event")}
-            body="Gigs, shows, markets and family days that happen once or twice."
-            cta="Open highlights →"
-            dark
-          />
-          <TierCard
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-[18px] pt-[18px] pb-8 md:gap-10 md:px-8 md:pt-8 md:pb-10">
+        {comingUp.length ? (
+          <HomeSection id="coming-up" title="Coming up" href={comingUpHref}>
+            <DayRows rows={comingUp} />
+          </HomeSection>
+        ) : null}
+
+        {everyWeek.length ? (
+          <HomeSection
+            id="every-week"
+            title="Every week"
             href="/whats-on?tier=regular"
-            eyebrow="Every week"
-            title={formatCount(
-              tiers.regular + tiers.recurring,
-              "regular session",
-            )}
-            body="Storytime, LEGO Club, conversation groups, clubs and classes that run every week."
-            cta="Find a session →"
-          />
-          <TierCard
+          >
+            <DayRows rows={everyWeek} recurring />
+            <Link
+              href="/learn-english"
+              className="self-start text-sm font-medium text-action md:text-[15px]"
+            >
+              Learning English? See conversation groups and classes →
+            </Link>
+          </HomeSection>
+        ) : null}
+
+        {exhibitions.length ? (
+          <HomeSection
+            id="exhibitions"
+            title="Exhibitions on now"
             href="/whats-on?tier=exhibitions"
-            eyebrow="Exhibitions on now"
-            title={`${tiers.exhibitions} to visit any day`}
-            body="Museum and gallery exhibitions open most days this week."
-            cta="See exhibitions →"
-          />
-        </div>
-        <Link
-          href="/whats-on?scope=next-week"
-          className="self-start text-[15px] font-medium text-action"
-        >
-          Plan ahead: next week, {formatShortRange(nextWeek)} ·{" "}
-          {formatCount(nextWeekTotal)} so far →
-        </Link>
-      </section>
+          >
+            <ExhibitionGrid activities={exhibitions} />
+          </HomeSection>
+        ) : null}
+
+        {hasListings ? null : (
+          <p className="text-[15px] text-body">
+            New listings are on the way, so check back soon.
+          </p>
+        )}
+
+        <HomeSection id="where-to-eat" title="Where to eat" href="/eat">
+          <ul className="grid gap-2.5 md:grid-cols-2 md:gap-3">
+            {FOOD_GUIDES.map((guide) => (
+              <li key={guide.slug}>
+                <Link
+                  href={`/eat/${guide.slug}`}
+                  className="flex h-full flex-col gap-1 rounded-[14px] border bg-card p-3.5 text-foreground transition-colors hover:border-[#CFCCC4] hover:text-foreground hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none md:p-4"
+                >
+                  <span className="text-[15px] font-semibold tracking-[-0.01em] md:text-[17px]">
+                    {guide.title}
+                  </span>
+                  <span className="text-xs text-meta md:text-[13px]">
+                    {formatCount(guide.venueSlugs.length, "place")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </HomeSection>
+      </div>
     </main>
   );
 }
 
-function TierCard({
-  href,
-  eyebrow,
+function HomeSection({
+  id,
   title,
-  body,
-  cta,
-  dark = false,
+  href,
+  children,
 }: {
-  href: string;
-  eyebrow: string;
+  id: string;
   title: string;
-  body: string;
-  cta: string;
-  dark?: boolean;
+  href: string;
+  children: React.ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      className={
-        dark
-          ? "group flex flex-col gap-2 rounded-[16px] bg-primary p-[22px] text-primary-foreground hover:text-primary-foreground hover:no-underline"
-          : "group flex flex-col gap-2 rounded-[16px] border bg-card p-[22px] text-foreground hover:text-foreground hover:no-underline"
-      }
-    >
-      <span
-        className={
-          dark
-            ? "text-xs font-semibold tracking-[0.14em] text-[#9A9DA4] uppercase"
-            : "text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"
-        }
-      >
-        {eyebrow}
-      </span>
-      <span className="text-xl font-semibold tracking-[-0.02em]">{title}</span>
-      <span
-        className={
-          dark
-            ? "text-sm leading-[1.55] text-[#B8BBC1]"
-            : "text-sm leading-[1.55] text-body"
-        }
-      >
-        {body}
-      </span>
-      <span
-        className={
-          dark
-            ? "mt-1.5 text-[15px] font-medium group-hover:underline"
-            : "mt-1.5 text-[15px] font-medium text-action group-hover:underline"
-        }
-      >
-        {cta}
-      </span>
-    </Link>
+    <section aria-labelledby={`${id}-heading`} className="flex flex-col gap-3 md:gap-4">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id={`${id}-heading`} className="text-lg md:text-[22px]">
+          {title}
+        </h2>
+        <Link
+          href={href}
+          aria-label={`See all: ${title}`}
+          className="text-sm font-medium whitespace-nowrap text-action md:text-[15px]"
+        >
+          See all →
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function DayRows({ rows, recurring }: { rows: DayRow[]; recurring?: boolean }) {
+  return (
+    <ul className="flex flex-col gap-2 md:gap-1.5">
+      {rows.map(({ day, occurrence }) => (
+        <li key={occurrence.date.id}>
+          <ActivityRow occurrence={occurrence} day={day} recurring={recurring} />
+        </li>
+      ))}
+    </ul>
   );
 }

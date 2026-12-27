@@ -29,15 +29,20 @@ export function ActivityRow({
   occurrence,
   recurring = false,
   picked = false,
+  day,
 }: {
   occurrence: Occurrence;
   recurring?: boolean;
   /** One of the editor's picks for the week. */
   picked?: boolean;
+  /** Shown above the time in lists without day headings, e.g. "Sat 26". */
+  day?: string;
 }) {
   const { activity, date, series } = occurrence;
   const sessions = occurrence.sessions ?? [date];
-  const time = describeTime(occurrence);
+  const time = day
+    ? { primary: day, secondary: date.isAllDay ? "All day" : formatTime(date.startsAt) }
+    : describeTime(occurrence);
   const sessionMeta =
     series?.kind === "ongoing"
       ? formatSessionSpan(sessions)
