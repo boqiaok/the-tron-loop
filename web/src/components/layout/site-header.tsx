@@ -9,14 +9,15 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { href: "/", label: "This week", match: (path: string) => path === "/" },
   { href: "/whats-on", label: "What’s on", match: (path: string) => path === "/whats-on" || path.startsWith("/activities/") },
+  { href: "/learn-english", label: "English", match: (path: string) => path === "/learn-english" },
   { href: "/eat", label: "Eat", match: (path: string) => path === "/eat" || path.startsWith("/eat/") },
   { href: "/about", label: "About", match: (path: string) => path === "/about" },
 ];
 
-/** Four destinations only: This week, What’s on, Eat and About. */
+/** Five destinations only: This week, What’s on, English, Eat and About. */
 export function SiteHeader() {
   const pathname = usePathname();
-  const [thisWeek, whatsOn, eat, about] = NAV_ITEMS;
+  const [thisWeek, whatsOn, english, eat, about] = NAV_ITEMS;
 
   return (
     <header
@@ -52,8 +53,8 @@ export function SiteHeader() {
         </nav>
       </div>
 
-      {/* Mobile: logo + About, then a three-column This week / What’s on /
-          Eat tab bar.
+      {/* Mobile: logo + About, then a four-column This week / What’s on /
+          English / Eat tab bar.
           Detail pages hide it and show their own back bar instead. */}
       <div className="md:hidden">
         <div className="flex h-14 items-center justify-between px-[18px]">
@@ -71,8 +72,8 @@ export function SiteHeader() {
             {about.label}
           </Link>
         </div>
-        <nav aria-label="Main navigation" className="grid grid-cols-3">
-          {[thisWeek, whatsOn, eat].map((item) => {
+        <nav aria-label="Main navigation" className="grid grid-cols-4">
+          {[thisWeek, whatsOn, english, eat].map((item) => {
             const active = item.match(pathname);
             return (
               <Link
@@ -80,7 +81,7 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "border-b-2 py-[13px] text-center text-[15px] hover:no-underline",
+                  "border-b-2 py-[13px] text-center text-sm whitespace-nowrap hover:no-underline",
                   active
                     ? "border-primary font-semibold text-foreground hover:text-foreground"
                     : "border-transparent text-meta hover:text-foreground",

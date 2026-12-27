@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { getBackTarget, getGoodToKnow, getOtherTimes, pickOccurrence } from "./detail";
+import {
+  formatWhen,
+  getBackTarget,
+  getGoodToKnow,
+  getOtherTimes,
+  pickOccurrence,
+} from "./detail";
 import type { ActivityDate } from "@/types/activity";
 
 const NOW = new Date("2026-09-22T00:00:00Z"); // Tue 22 Sep in Hamilton
@@ -58,5 +64,26 @@ describe("getGoodToKnow", () => {
     expect(
       getGoodToKnow({ environment: "indoor", scheduleMode: "window", visitMinutes: 45 }),
     ).toEqual(["Indoors", "Drop in any time, about 45 minutes"]);
+  });
+});
+
+describe("formatWhen", () => {
+  it("names the days a weekly activity comes round on, not where it began", () => {
+    const start = "2026-10-14T06:00:00Z"; // a Wednesday evening in Hamilton
+    expect(formatWhen({ startsAt: start, recurrenceRule: "FREQ=WEEKLY;BYDAY=WE" })).toBe(
+      "Every Wednesday",
+    );
+    expect(
+      formatWhen({ startsAt: start, recurrenceRule: "FREQ=WEEKLY;BYDAY=WE,TH,FR" }),
+    ).toBe("Every Wednesday, Thursday and Friday");
+    expect(
+      formatWhen({ startsAt: start, recurrenceRule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=WE" }),
+    ).toBe("Every two weeks on Wednesday");
+  });
+
+  it("gives a one-off activity its date", () => {
+    expect(formatWhen({ startsAt: "2026-09-26T01:00:00Z", recurrenceRule: null })).toMatch(
+      /26 Sep/,
+    );
   });
 });

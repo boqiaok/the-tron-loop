@@ -1,3 +1,5 @@
+import { formatDayLabel } from "./format";
+import { formatCadence, getRecurringWeekdays } from "./occurrences";
 import { getWeekRange, getWeekSlug } from "../dates/week-range";
 import type { Activity, ActivityDate, Venue } from "@/types/activity";
 
@@ -121,4 +123,31 @@ export function getSourceHost(sourceUrl: string | null): string | null {
   } catch {
     return null;
   }
+}
+
+const WEEKDAY_NAMES = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
+/**
+ * When the activity is on: its date, or for a repeating activity the days it
+ * comes round on, because the stored date is only where the series began.
+ */
+export function formatWhen(
+  date: Pick<ActivityDate, "startsAt" | "recurrenceRule">,
+): string {
+  if (!date.recurrenceRule) return formatDayLabel(date.startsAt);
+  const days = getRecurringWeekdays(date).map((index) => WEEKDAY_NAMES[index]);
+  const list =
+    days.length > 1
+      ? `${days.slice(0, -1).join(", ")} and ${days.at(-1)}`
+      : days[0];
+  const cadence = formatCadence(date);
+  return cadence === "Weekly" ? `Every ${list}` : `${cadence} on ${list}`;
 }
