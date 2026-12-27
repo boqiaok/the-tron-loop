@@ -43,6 +43,10 @@ each food guide.
 - **THEN** "Coming up" lists eight of next week's events in date order
 - **AND** its "See all" link opens next week's listings
 
+#### Scenario: A weekly session has started today
+- **WHEN** a visitor opens `/` on Monday afternoon and a weekly group met on Monday morning
+- **THEN** "Every week" lists sessions still to come this week before that group
+
 #### Scenario: A guide is published
 - **WHEN** a visitor opens `/` in a week whose guide has three picks
 - **THEN** the three picks are the first section, above "Coming up"
@@ -63,8 +67,9 @@ sentence saying new listings are on the way, followed by the food guides.
 ### Requirement: The home page offers search and shortcuts
 The home page SHALL show a search field above the sections that submits to
 the listing page and searches every tier. It SHALL show shortcut links for
-Today, This weekend, Free, Family, Every week, Exhibitions and Eat. The page
-SHALL NOT contain any other text field.
+Today, This weekend, Free, Family, Every week, Exhibitions and Eat, leaving
+out Family, Every week or Exhibitions in a week when its list is empty. The
+page SHALL NOT contain any other text field.
 
 #### Scenario: Searching from home
 - **WHEN** a visitor types "market" in the home page search field and submits
@@ -73,6 +78,10 @@ SHALL NOT contain any other text field.
 #### Scenario: A shortcut
 - **WHEN** a visitor follows the "Free" shortcut
 - **THEN** the listing page opens with the cost filter set to free
+
+#### Scenario: No family activities this week
+- **WHEN** a visitor opens `/` in a week with no family activities
+- **THEN** the shortcuts do not include "Family"
 
 ### Requirement: Navigation names four destinations
 The site header SHALL link to exactly four destinations: "This week" (`/`),

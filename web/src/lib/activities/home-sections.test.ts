@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { getComingUpHref, listComingUp, listEveryWeek } from "./home-sections";
+import {
+  getComingUpHref,
+  listComingUp,
+  listEveryWeek,
+  listShortcuts,
+} from "./home-sections";
 import type { Activity, ActivityDate } from "@/types/activity";
 
 function date(id: string, startsAt: string, recurrenceRule: string | null = null): ActivityDate {
@@ -59,6 +64,40 @@ describe("listEveryWeek", () => {
       ["Sat", "run"],
       ["Wed", "chess"],
     ]);
+  });
+});
+
+describe("listEveryWeek after a session has started", () => {
+  it("moves today's started session behind the rest of the week", () => {
+    // Thursday 20:00 in Hamilton; the English group started at 18:00.
+    const thursdayEvening = new Date("2026-09-24T08:00:00Z");
+    const rows = listEveryWeek(
+      [
+        activity("english", [date("e", "2026-08-06T06:00:00.000Z", "FREQ=WEEKLY;BYDAY=TH")]),
+        activity("run", [date("r", "2026-08-07T19:00:00.000Z", "FREQ=WEEKLY;BYDAY=SA")]),
+      ],
+      4,
+      thursdayEvening,
+    );
+
+    expect(rows.map((row) => [row.day, row.occurrence.activity.id])).toEqual([
+      ["Sat", "run"],
+      ["Thu", "english"],
+    ]);
+  });
+});
+
+describe("listShortcuts", () => {
+  it("leaves out a shortcut whose list is empty this week", () => {
+    const labels = listShortcuts({ family: 0, everyWeek: 11, exhibitions: 0 }).map(
+      (shortcut) => shortcut.label,
+    );
+
+    expect(labels).toEqual(["Today", "This weekend", "Free", "Every week", "Eat"]);
+  });
+
+  it("lists all seven when each has something", () => {
+    expect(listShortcuts({ family: 2, everyWeek: 11, exhibitions: 13 })).toHaveLength(7);
   });
 });
 

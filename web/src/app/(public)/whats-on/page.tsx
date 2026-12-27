@@ -8,8 +8,11 @@ import {
   parseFilters,
   parseScope,
   toSearchParams,
+  type DefaultTier,
   type SearchParams,
+  type WhatsOnScope,
 } from "@/lib/activities/filters";
+import { addRecurringCounts } from "@/lib/activities/weekly-sessions";
 import { getAdjacentWeeks, resolveWeek } from "@/lib/activities/whats-on-week";
 import {
   getActivities,
@@ -17,6 +20,7 @@ import {
   getRegularActivities,
 } from "@/lib/api/activities";
 import { getWeeklyGuide } from "@/lib/api/weekly-guides";
+import type { ActivityFilters } from "@/types/activity";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +62,17 @@ export async function generateMetadata({
       };
 }
 
+/** The filters in the address; "Today" only applies to the current week. */
+function readFilters(
+  params: SearchParams,
+  scope: WhatsOnScope,
+  defaultTier: DefaultTier,
+): ActivityFilters {
+  const filters = parseFilters(params, defaultTier);
+  if (filters.when === "today" && scope !== "this-week") filters.when = undefined;
+  return filters;
+}
+
 export default async function WhatsOnPage({
   searchParams,
 }: {
@@ -69,16 +84,27 @@ export default async function WhatsOnPage({
   const resolved = resolveWeek(scope, week);
   if (!resolved) notFound();
   const { range, slug } = resolved;
-  const options = await getActivityFilterOptions(range);
-  const defaultTier = getDefaultTier(options.tiers);
-  const filters = parseFilters(params, defaultTier);
-  if (filters.when === "today" && scope !== "this-week") filters.when = undefined;
-  const [initialPage, recurring, picks] = await Promise.all([
-    getActivities(range, filters),
+  // The default tab depends on the week's counts. Highlights is the usual
+  // answer, so its listing loads alongside the counts and is replaced only in
+  // a week that opens on Everything.
+  const assumed = readFilters(params, scope, "highlights");
+  const [assumedPage, weekOptions, recurring, picks] = await Promise.all([
+    getActivities(range, assumed),
+    getActivityFilterOptions(range),
     // Weekly-rule activities run every week, so they join the weekly sessions.
     getRegularActivities(),
     getWeeklyGuide(slug),
   ]);
+  const defaultTier = getDefaultTier(weekOptions.tiers);
+  const filters = readFilters(params, scope, defaultTier);
+  const initialPage =
+    filters.tier === assumed.tier
+      ? assumedPage
+      : await getActivities(range, filters);
+  const options = {
+    ...weekOptions,
+    categories: addRecurringCounts(weekOptions.categories, recurring),
+  };
 
   return (
     <WhatsOnExplorer

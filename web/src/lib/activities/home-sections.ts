@@ -31,16 +31,22 @@ export function listEveryWeek(
   now: Date = new Date(),
 ): DayRow[] {
   const today = (new TZDate(now, ACTIVITY_TIME_ZONE).getDay() + 6) % 7;
+  const timeNow = formatTime(now.toISOString());
   const sessions = activities
     .flatMap((activity) =>
-      activity.dates.flatMap((date) =>
-        getRecurringWeekdays(date).map((weekday) => ({
-          occurrence: { activity, date },
-          day: SHORT_WEEKDAYS[weekday],
-          daysAway: (weekday - today + 7) % 7,
-          time: formatTime(date.startsAt),
-        })),
-      ),
+      activity.dates.flatMap((date) => {
+        const time = formatTime(date.startsAt);
+        return getRecurringWeekdays(date).map((weekday) => {
+          const daysAway = (weekday - today + 7) % 7;
+          return {
+            occurrence: { activity, date },
+            day: SHORT_WEEKDAYS[weekday],
+            // A session that has started today next runs in a week.
+            daysAway: daysAway === 0 && time < timeNow ? 7 : daysAway,
+            time,
+          };
+        });
+      }),
     )
     .sort(
       (left, right) =>
@@ -57,4 +63,39 @@ export function listEveryWeek(
 /** Where "Coming up" leads: the first of the two weeks that has highlights. */
 export function getComingUpHref(thisWeekHighlights: number): string {
   return thisWeekHighlights > 0 ? "/whats-on" : "/whats-on?scope=next-week";
+}
+
+export interface Shortcut {
+  href: string;
+  label: string;
+}
+
+/**
+ * The home page shortcuts. One whose list is known to be empty this week is
+ * left out, so no shortcut opens an empty page.
+ */
+export function listShortcuts(counts: {
+  family: number;
+  everyWeek: number;
+  exhibitions: number;
+}): Shortcut[] {
+  return [
+    { href: "/whats-on?tier=all&when=today", label: "Today", shown: true },
+    { href: "/whats-on?tier=all&when=weekend", label: "This weekend", shown: true },
+    { href: "/whats-on?tier=all&cost=free", label: "Free", shown: true },
+    {
+      href: "/whats-on?tier=all&category=family",
+      label: "Family",
+      shown: counts.family > 0,
+    },
+    { href: "/whats-on?tier=regular", label: "Every week", shown: counts.everyWeek > 0 },
+    {
+      href: "/whats-on?tier=exhibitions",
+      label: "Exhibitions",
+      shown: counts.exhibitions > 0,
+    },
+    { href: "/eat", label: "Eat", shown: true },
+  ]
+    .filter((shortcut) => shortcut.shown)
+    .map(({ href, label }) => ({ href, label }));
 }

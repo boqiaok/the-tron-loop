@@ -24,3 +24,12 @@ honoured.
 #### Scenario: Explicit tab
 - **WHEN** a visitor opens `/whats-on?tier=highlights` in a week with no highlights
 - **THEN** the Highlights tab is selected and its empty message is shown
+
+### Requirement: Category counts match the Everything tab
+The category counts beside the listing SHALL include every activity the
+Everything tab lists for that week, weekly activities included.
+
+#### Scenario: Weekly community groups
+- **WHEN** a week has two dated community activities and nine weekly community groups
+- **THEN** the Community count is 11
+
