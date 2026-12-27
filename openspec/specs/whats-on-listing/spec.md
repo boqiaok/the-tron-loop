@@ -2,7 +2,8 @@
 
 ## Purpose
 
-TBD - created by archiving change rework-home-page. Update Purpose after archive.
+Lets a visitor browse and filter one week of activities at `/whats-on`, and
+makes sure the page opens on a tab that has something to show.
 
 ## Requirements
 
