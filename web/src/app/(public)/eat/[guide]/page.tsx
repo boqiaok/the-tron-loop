@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { VenueCard } from "@/components/food/venue-card";
+import { TopPickCard, VenueCard } from "@/components/food/venue-card";
 import { FOOD_GUIDES, getGuide } from "@/lib/food/guides";
 import { getVenueListJsonLd } from "@/lib/food/structured-data";
 import { VENUES_CHECKED_ON } from "@/lib/food/venues";
@@ -35,6 +35,7 @@ export default async function FoodGuidePage({ params }: { params: Params }) {
   const found = getGuide((await params).guide);
   if (!found) notFound();
   const { guide, venues } = found;
+  const [topPick, ...otherVenues] = venues;
 
   return (
     <main>
@@ -70,7 +71,14 @@ export default async function FoodGuidePage({ params }: { params: Params }) {
 
       <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-[18px] pt-6 pb-12 md:px-8 md:pb-16">
         <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
-          {venues.map((venue) => (
+          <li className="md:col-span-2">
+            <TopPickCard
+              venue={topPick}
+              reason={guide.topPick.reason}
+              guide={guide.slug}
+            />
+          </li>
+          {otherVenues.map((venue) => (
             <li key={venue.slug}>
               <VenueCard venue={venue} guide={guide.slug} />
             </li>
