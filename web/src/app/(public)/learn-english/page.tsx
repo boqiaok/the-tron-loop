@@ -16,7 +16,7 @@ const ENGLISH_TOPIC = "english";
 export const metadata: Metadata = {
   title: "Learn English in Hamilton: conversation groups and classes",
   description:
-    "Free and low-cost English conversation groups in Hamilton, open to everyone including international students. Days, times and venues in one place.",
+    "Free and low-cost English conversation groups in Hamilton, open whatever your visa, including to international students. Days, times and venues in one place.",
   alternates: { canonical: "/learn-english" },
 };
 
@@ -41,11 +41,10 @@ export default async function LearnEnglishPage() {
             {activities.length === 1
               ? "One weekly group is"
               : `${activities.length} weekly groups are`}{" "}
-            meeting now, where you can practise speaking with real people. All
-            are open to
-            everyone, including international students and visitors, whatever
-            your visa. Times can change, so check with the organiser before
-            you go.
+            meeting now, where you can practise speaking with real people.
+            None asks about your visa, so international students and visitors
+            are welcome. A few are for women only, and each listing says so.
+            Times can change, so check with the organiser before you go.
           </p>
         </div>
       </section>
