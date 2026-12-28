@@ -56,6 +56,13 @@ describe("groupEnglishSessions", () => {
     expect(ids("today")).toEqual(["h"]);
     expect(ids("evening")).toEqual(["h", "s2"]);
   });
+
+  it("leaves finished sessions out of today", () => {
+    const tuesdayNight = new Date("2026-09-15T09:00:00Z"); // 21:00
+
+    expect(groupEnglishSessions(all, "today", tuesdayNight)).toEqual([]);
+    expect(countEnglishSessions(all, tuesdayNight).today).toBe(0);
+  });
 });
 
 describe("getNextSession", () => {

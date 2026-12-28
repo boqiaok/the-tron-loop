@@ -34,7 +34,7 @@ export function picksMetadata(
       description,
       images: coverWeek
         ? [{ url: `/picks/${coverWeek}/cover.png`, width: 1080, height: 1440 }]
-        : undefined,
+        : ["/opengraph-image"],
     },
   };
 }

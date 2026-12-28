@@ -30,8 +30,9 @@ labelling today and tomorrow as such.
 
 ### Requirement: Sessions can be narrowed with one tap
 The guide SHALL offer filters for all sessions, today's sessions, free groups
-and evening sessions, each showing how many sessions it has. A filter with no
-sessions SHALL be left out.
+and evening sessions, each showing how many sessions it has. The "Today" filter
+SHALL count only sessions that have not finished. A filter with no sessions
+SHALL be left out.
 
 #### Scenario: Evenings
 - **WHEN** a visitor chooses "Evenings"
@@ -39,6 +40,10 @@ sessions SHALL be left out.
 
 #### Scenario: Nothing today
 - **WHEN** no English group meets today
+- **THEN** the "Today" filter is not shown
+
+#### Scenario: Today's sessions are over
+- **WHEN** every session meeting today has finished
 - **THEN** the "Today" filter is not shown
 
 ### Requirement: A weekly activity's page says when it repeats
