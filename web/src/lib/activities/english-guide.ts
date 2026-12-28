@@ -38,7 +38,8 @@ function todayIndex(now: Date): number {
 /**
  * The groups' sessions by weekday, starting from today, with today and
  * tomorrow named as such. A filter narrows the sessions, not the activities,
- * so an evening filter keeps only a group's evening session.
+ * so an evening filter keeps only a group's evening session and the today
+ * filter leaves out sessions that have already finished.
  */
 export function groupEnglishSessions(
   activities: Activity[],
@@ -59,8 +60,18 @@ export function groupEnglishSessions(
   const daysAway = (group: OccurrenceGroup) =>
     (WEEKDAYS.indexOf(group.key) - today + 7) % 7;
 
+  const timeNow = formatTime(now.toISOString());
+  const stillToCome = ({ date }: Occurrence) =>
+    formatTime(date.endsAt ?? date.startsAt) > timeNow;
+
   return groupByWeekday(kept)
     .filter((group) => filter !== "today" || daysAway(group) === 0)
+    .map((group) =>
+      filter === "today"
+        ? { ...group, occurrences: group.occurrences.filter(stillToCome) }
+        : group,
+    )
+    .filter((group) => group.occurrences.length)
     .sort((left, right) => daysAway(left) - daysAway(right))
     .map((group) => ({
       ...group,
