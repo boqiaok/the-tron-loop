@@ -42,7 +42,13 @@ import { CurationModule } from './modules/curation/curation.module';
           .empty('')
           .default('gemini-3.5-flash-lite'),
         GEMINI_DAILY_REQUEST_LIMIT: Joi.number().integer().min(0).default(500),
-      }),
+        GEMINI_BASE_URL: Joi.string()
+          .trim()
+          .empty('')
+          .uri({ scheme: 'https' })
+          .optional(),
+        GEMINI_GATEWAY_TOKEN: Joi.string().trim().empty('').optional(),
+      }).and('GEMINI_BASE_URL', 'GEMINI_GATEWAY_TOKEN'),
       validationOptions: {
         allowUnknown: true,
         abortEarly: false,

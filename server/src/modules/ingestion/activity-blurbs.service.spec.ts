@@ -114,6 +114,45 @@ describe('Listing blurbs', () => {
     });
   });
 
+  it('sends requests through the gateway when one is configured', async () => {
+    createInteraction.mockResolvedValue(
+      response([{ index: 0, blurb: 'A guided walk.' }]),
+    );
+
+    await service({
+      pending: [activity('walk', 'Walk', 'A walk.')],
+      gateway: {
+        GEMINI_BASE_URL: 'https://gateway.example/google-ai-studio',
+        GEMINI_GATEWAY_TOKEN: 'gateway-token',
+      },
+    }).draftMissing(now);
+
+    expect(GoogleGenAI).toHaveBeenCalledWith({
+      apiKey: 'test-key',
+      vertexai: false,
+      httpOptions: {
+        baseUrl: 'https://gateway.example/google-ai-studio',
+        headers: { 'cf-aig-authorization': 'Bearer gateway-token' },
+      },
+    });
+    expect(blurbsById()).toEqual({ walk: 'A guided walk.' });
+  });
+
+  it('calls Google directly when no gateway is configured', async () => {
+    createInteraction.mockResolvedValue(
+      response([{ index: 0, blurb: 'A guided walk.' }]),
+    );
+
+    await service({
+      pending: [activity('walk', 'Walk', 'A walk.')],
+    }).draftMissing(now);
+
+    expect(GoogleGenAI).toHaveBeenCalledWith({
+      apiKey: 'test-key',
+      vertexai: false,
+    });
+  });
+
   it('leaves listings for the next run when Gemini fails', async () => {
     createInteraction.mockRejectedValue(new Error('timeout'));
 
@@ -161,16 +200,19 @@ describe('Listing blurbs', () => {
     written = [],
     apiKey = 'test-key',
     dailyLimit = 500,
+    gateway = {},
   }: {
     pending: Activity[];
     written?: Activity[];
     apiKey?: string;
     dailyLimit?: number;
+    gateway?: Record<string, string>;
   }): ActivityBlurbsService {
     const config = new ConfigService({
       GEMINI_API_KEY: apiKey,
       GEMINI_DAILY_REQUEST_LIMIT: dailyLimit,
       NODE_ENV: 'test',
+      ...gateway,
     });
     const builder = (result: () => unknown) => {
       const chain: Record<string, unknown> = {};
