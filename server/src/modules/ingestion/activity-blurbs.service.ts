@@ -163,7 +163,7 @@ export class ActivityBlurbsService {
     }
 
     try {
-      const client = new GoogleGenAI({ apiKey, vertexai: false });
+      const client = this.createClient(apiKey);
       const response = await client.interactions.create(
         {
           model:
@@ -206,6 +206,22 @@ export class ActivityBlurbsService {
       );
       return null;
     }
+  }
+
+  /** Goes through the gateway when one is configured, else straight to Google. */
+  private createClient(apiKey: string): GoogleGenAI {
+    const baseUrl = this.config.get<string>('GEMINI_BASE_URL');
+    const token = this.config.get<string>('GEMINI_GATEWAY_TOKEN');
+    return new GoogleGenAI({
+      apiKey,
+      vertexai: false,
+      ...(baseUrl && {
+        httpOptions: {
+          baseUrl,
+          headers: { 'cf-aig-authorization': `Bearer ${token}` },
+        },
+      }),
+    });
   }
 
   private warn(message: string): void {

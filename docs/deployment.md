@@ -88,6 +88,8 @@ EVENTFINDA_PASSWORD=
 GEMINI_API_KEY=
 GEMINI_MODEL=gemini-3.5-flash-lite
 GEMINI_DAILY_REQUEST_LIMIT=500
+GEMINI_BASE_URL=
+GEMINI_GATEWAY_TOKEN=
 R2_ACCOUNT_ID=
 R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
@@ -96,6 +98,18 @@ MEDIA_PUBLIC_URL=https://media.example.com
 ```
 
 Use Neon's direct connection string (the host without `-pooler`).
+
+If Google refuses Gemini requests from the server with `User location is not
+supported for the API use`, send them through Cloudflare AI Gateway:
+
+1. In the Cloudflare dashboard, open AI → AI Gateway. Use the `default` gateway
+   or create one, and keep authentication on.
+2. Create a gateway token with only the AI Gateway "Run" permission.
+3. Set `GEMINI_GATEWAY_TOKEN` to the token and `GEMINI_BASE_URL` to
+   `https://gateway.ai.cloudflare.com/v1/<account_id>/<gateway>/google-ai-studio`.
+
+Set both or neither: the server does not start with only one of them. Leave
+them empty to call Google directly.
 
 Save the Cloudflare origin certificate and key:
 
